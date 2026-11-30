@@ -260,14 +260,15 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 DWORD dwFogEnabled = 0;
 DWORD dwFogColor = 0x00FF00FF;
-BOOL gDisableAllFog = TRUE;
+
+// Fog is GTA's own business. Overriding it here washed out the sky and the
+// distant terrain, so the client no longer forces fog on or off.
+BOOL gDisableAllFog = FALSE;
 
 void SetupD3DFog(BOOL bEnable)
 {
 	float fFogStart = 500.0f;
 	float fFogEnd = 700.0f;
-
-	if(gDisableAllFog) bEnable = FALSE;
 
 	if(pD3DDevice) {
 		pD3DDevice->SetRenderState(D3DRS_FOGENABLE, bEnable);
@@ -403,7 +404,9 @@ void DoInitStuff()
 			pSvrNetStats = new CSvrNetStats(pD3DDevice);
 			pHelpDialog = new CHelpDialog(pD3DDevice);
 
-			pGame->ToggleThePassingOfTime(0);
+			// The clock keeps running so GTA keeps interpolating the timecycle
+			// (sky colours, sunlight); the server time is pinned every frame by
+			// CNetGame::Process while HoldTime is active.
 		}
 		
 		pLabel = new CLabel(pD3DDevice, "Verdana", false);
@@ -467,8 +470,6 @@ void TheGraphicsLoop()
 		bLoggedFirstFrame = true;
 		LOG_INFO("First frame rendered");
 	}
-
-	SetupD3DFog(TRUE);
 
 	// Process the netgame if it's active.
 	if (pNetGame) {

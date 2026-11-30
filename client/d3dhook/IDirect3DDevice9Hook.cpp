@@ -236,14 +236,10 @@ void __stdcall RenderActorTags()
 
 //-------------------------------------------------
 
-HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* pSourceRect, CONST RECT* pDestRect, HWND hDestWindowOverride, CONST RGNDATA* pDirtyRegion)
-{	
-
-	if (g_bTakeScreenshot)
-	{
-		g_bTakeScreenshot = FALSE;
-		std::string sFileName;
-		GetScreenshotFileName(sFileName);
+static void SaveScreenshotToFile()
+{
+	std::string sFileName;
+	GetScreenshotFileName(sFileName);
 
 		// Grab the frame that was just rendered (the render target) instead of the
 		// front buffer: the front buffer is the desktop composition and is black
@@ -292,6 +288,9 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* pSourceRect, CONST R
 			pRenderTarget->Release();
 		}
 	}
+
+HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* pSourceRect, CONST RECT* pDestRect, HWND hDestWindowOverride, CONST RGNDATA* pDirtyRegion)
+{
 
 	if(!pGame->IsMenuActive())
 	{
@@ -465,6 +464,14 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* pSourceRect, CONST R
 	}
 
 #endif
+
+	// Captured here, after the chat, command box, build tag and player tags are
+	// drawn, so the saved image matches what is on screen.
+	if (g_bTakeScreenshot)
+	{
+		g_bTakeScreenshot = FALSE;
+		SaveScreenshotToFile();
+	}
 
 	return pD3DDevice->Present(pSourceRect, pDestRect, hDestWindowOverride, pDirtyRegion);
 }
