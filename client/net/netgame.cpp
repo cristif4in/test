@@ -327,15 +327,31 @@ void CNetGame::Process()
 		}
 	}
 	else {
-		CPlayerPed *pPlayer = pGame->FindPlayerPed(); 
+		static DWORD dwSceneStart = 0;
+		static DWORD dwLastRefresh = 0;
+
+		CPlayerPed *pPlayer = pGame->FindPlayerPed();
 		CCamera *pCamera = pGame->GetCamera();
 
 		if (pPlayer && pCamera) {
-			if(pPlayer->IsInVehicle()) {
-				pPlayer->RemoveFromVehicleAndPutAt(1500.0f,-887.0979f,32.56055f);
-			} else {
-				pPlayer->TeleportTo(1500.0f,-887.0979f,32.56055f);
+			DWORD now = GetTickCount();
+
+			// Move the ped ONCE, not every frame (every-frame teleport fights the streamer)
+			if (!dwSceneStart) {
+				dwSceneStart = now;
+				if(pPlayer->IsInVehicle())
+					pPlayer->RemoveFromVehicleAndPutAt(1500.0f,-887.0979f,32.56055f);
+				else
+					pPlayer->TeleportTo(1500.0f,-887.0979f,32.56055f);
 			}
+
+			// Stream the world in around the camera target, now and every 500ms
+			if (now - dwLastRefresh > 500) {
+				dwLastRefresh = now;
+				pGame->RefreshStreamingAt(1406.65f,-795.7716f);
+				pGame->RefreshStreamingAt(1497.803f,-887.0979f);
+			}
+
 			pCamera->SetPosition(1497.803f,-887.0979f,62.56055f,0.0f,0.0f,0.0f);
 			pCamera->LookAtPoint(1406.65f,-795.7716f,82.2771f,2);
 			pGame->DisplayHud(FALSE);
@@ -343,7 +359,7 @@ void CNetGame::Process()
 	}
 
 	if( GetGameState() == GAMESTATE_WAIT_CONNECT && 
-		(GetTickCount() - m_dwLastConnectAttempt) > 3000) 
+		(GetTickCount() - m_dwLastConnectAttempt) > 5000) 
 	{
 		if(m_dwConnectPhaseStart == 0) m_dwConnectPhaseStart = GetTickCount();
 
