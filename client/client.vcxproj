@@ -203,7 +203,9 @@
     <ClCompile Include="game\textdraw.cpp" />
     <ClCompile Include="game\util.cpp" />
     <ClCompile Include="game\vehicle.cpp" />
-    <ClCompile Include="gui\font.cpp" />
+    <ClCompile Include="gui\font.cpp">
+      <ObjectFileName>$(IntDir)gui\</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="gui\fontmanager.cpp" />
     <ClCompile Include="gui\stateblockmanager.cpp" />
     <ClCompile Include="gui\textbuffer.cpp" />
