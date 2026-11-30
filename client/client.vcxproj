@@ -213,6 +213,7 @@
     <ClCompile Include="gui\texture.cpp" />
     <ClCompile Include="helpdialog.cpp" />
     <ClCompile Include="label.cpp" />
+    <ClCompile Include="logger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="md5.cpp" />
     <ClCompile Include="netstats.cpp" />
@@ -360,6 +361,7 @@
     <ClInclude Include="gui\texture.h" />
     <ClInclude Include="helpdialog.h" />
     <ClInclude Include="label.h" />
+    <ClInclude Include="logger.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="md5.h" />
     <ClInclude Include="netstats.h" />

@@ -106,6 +106,8 @@ CNetGame::CNetGame(PCHAR szHostOrIp, int iPort,
 	m_bInstagib = FALSE;
 	m_iCheckLoadedStuff = 0;
 
+	LOG_INFO("Network game created (server %s:%d, nickname '%s')", szHostOrIp, iPort, szPlayerName);
+
 	if(pChatWindow) pChatWindow->AddDebugMessage("SA:MP " SAMP_VERSION " Initialized");
 }
 
@@ -113,6 +115,8 @@ CNetGame::CNetGame(PCHAR szHostOrIp, int iPort,
 
 CNetGame::~CNetGame()
 {
+	LOG_INFO("Network game shutting down");
+
 	m_pRakClient->Disconnect(0);
 	UnRegisterRPCs(m_pRakClient);
 	UnRegisterScriptRPCs(m_pRakClient);	// Unregister server-side scripting RPCs.
@@ -330,6 +334,7 @@ void CNetGame::Process()
 		(GetTickCount() - m_dwLastConnectAttempt) > 3000) 
 	{
 		if(pChatWindow) pChatWindow->AddDebugMessage("Connecting to %s:%d...",m_szHostOrIp,m_iPort);
+		LOG_INFO("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
 		m_pRakClient->Connect(m_szHostOrIp,m_iPort,0,0,5);
 		m_dwLastConnectAttempt = GetTickCount();
 		SetGameState(GAMESTATE_CONNECTING);
@@ -710,6 +715,7 @@ void CNetGame::Packet_TrailerSync(Packet *p)
 
 void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
 {
+	LOG_ERROR("Failed to initialize encryption (RSA public key mismatch)");
 	pChatWindow->AddDebugMessage("Failed to initialize encryption.");
 }
 
@@ -717,6 +723,7 @@ void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
 
 void CNetGame::Packet_ConnectionBanned(Packet* packet)
 {
+	LOG_WARN("Banned from the server");
 	pChatWindow->AddDebugMessage("You're banned from this server.");
 }
 
@@ -731,6 +738,7 @@ void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
 
 void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 {
+	LOG_WARN("Server is full, retrying");
 	pChatWindow->AddDebugMessage("The server is full. Retrying...");
 	SetGameState(GAMESTATE_WAIT_CONNECT);	
 }
@@ -739,6 +747,7 @@ void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 
 void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
+	LOG_WARN("Server closed the connection");
 	pChatWindow->AddDebugMessage("Server closed the connection.");
 	m_pRakClient->Disconnect(0);
 }
@@ -747,6 +756,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
+	LOG_WARN("Lost connection to the server, reconnecting");
 	pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
 	ShutdownForGameModeRestart();
     SetGameState(GAMESTATE_WAIT_CONNECT);	
@@ -756,6 +766,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
 
 void CNetGame::Packet_InvalidPassword(Packet* packet)
 {
+	LOG_ERROR("Wrong server password");
 	pChatWindow->AddDebugMessage("Wrong server password.");
 	m_pRakClient->Disconnect(0);
 }
@@ -764,6 +775,10 @@ void CNetGame::Packet_InvalidPassword(Packet* packet)
 
 void CNetGame::Packet_ModifiedPacket(Packet* packet)
 {
+	LOG_WARN("Packet was modified, sent by id: %d, ip: %s",
+		packet ? (unsigned int)packet->playerIndex : 0,
+		packet ? packet->playerId.ToString() : "unknown");
+
 #ifdef _DEBUG
 	char szBuffer[256];
 	sprintf(szBuffer, "Packet was modified, sent by id: %d, ip: %s", 
@@ -778,6 +793,7 @@ void CNetGame::Packet_ModifiedPacket(Packet* packet)
 
 void CNetGame::Packet_ConnectAttemptFailed(Packet* packet)
 {
+	LOG_WARN("Server did not respond, retrying");
 	pChatWindow->AddDebugMessage("The server didn't respond. Retrying..");
 	SetGameState(GAMESTATE_WAIT_CONNECT);
 }
@@ -867,6 +883,8 @@ int gen_gpci(char buf[64], unsigned long factor) /* by bartekdvd */
 
 void CNetGame::Packet_ConnectionSucceeded(Packet *p)
 {
+	LOG_INFO("Connection accepted by the server, sending client join");
+
 	if(pChatWindow) {
 		pChatWindow->AddDebugMessage("Connection success. Loading network game...");
 	}

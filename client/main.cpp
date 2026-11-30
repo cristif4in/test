@@ -2,7 +2,10 @@
 
 #include "main.h"
 #include "game/util.h"
+#include "buildinfo.h"
 #include <aclapi.h>
+#include <intrin.h>
+#include <string.h>
 
 extern CGame			*pGame;
 
@@ -80,18 +83,103 @@ extern void InitScripting();
 extern void ApplyDebugLevelPatches();
 extern void CheckDuplicateD3D9Dlls();
 
+//----------------------------------------------------
+// Writes the machine information to client.log. Called once at load time.
+
+static void LogSystemInformation()
+{
+	// CPU brand string (CPUID leaves 0x80000002 - 0x80000004).
+	int cpuInfo[4] = { 0 };
+	char szCpu[64] = { 0 };
+
+	__cpuid(cpuInfo, 0x80000000);
+	if ((unsigned int)cpuInfo[0] >= 0x80000004) {
+		char szVendor[49] = { 0 };
+		__cpuid(cpuInfo, 0x80000002); memcpy(szVendor + 0,  cpuInfo, sizeof(cpuInfo));
+		__cpuid(cpuInfo, 0x80000003); memcpy(szVendor + 16, cpuInfo, sizeof(cpuInfo));
+		__cpuid(cpuInfo, 0x80000004); memcpy(szVendor + 32, cpuInfo, sizeof(cpuInfo));
+
+		// Trim the padding spaces the brand string is aligned with.
+		char *p = szVendor;
+		while (*p == ' ') p++;
+		int len = (int)strlen(p);
+		while (len > 0 && p[len - 1] == ' ') p[--len] = '\0';
+		_snprintf(szCpu, sizeof(szCpu) - 1, "%s", p);
+		szCpu[sizeof(szCpu) - 1] = '\0';
+	}
+
+	if (szCpu[0]) {
+		SYSTEM_INFO si;
+		GetSystemInfo(&si);
+		LOG_INFO("CPU: %s (%u core(s))", szCpu, si.dwNumberOfProcessors);
+	}
+
+	// Physical memory.
+	MEMORYSTATUSEX mem;
+	memset(&mem, 0, sizeof(mem));
+	mem.dwLength = sizeof(mem);
+	if (GlobalMemoryStatusEx(&mem)) {
+		LOG_INFO("System Memory: %llu MB", mem.ullTotalPhys / (1024ULL * 1024ULL));
+	}
+
+	// Primary display adapter and monitor.
+	DISPLAY_DEVICEA ddAdapter;
+	memset(&ddAdapter, 0, sizeof(ddAdapter));
+	ddAdapter.cb = sizeof(ddAdapter);
+
+	const char *szGpu = "Unknown";
+	const char *szMonitor = "Unknown";
+
+	if (EnumDisplayDevicesA(NULL, 0, &ddAdapter, 0)) {
+		szGpu = ddAdapter.DeviceString;
+
+		DISPLAY_DEVICEA ddMonitor;
+		memset(&ddMonitor, 0, sizeof(ddMonitor));
+		ddMonitor.cb = sizeof(ddMonitor);
+		if (EnumDisplayDevicesA(ddAdapter.DeviceName, 0, &ddMonitor, 0)) {
+			szMonitor = ddMonitor.DeviceString;
+		}
+	}
+
+	LOG_INFO("GPU: %s", szGpu);
+
+	// Desktop resolution and refresh rate. Note this is the desktop mode, the
+	// game may switch to a different one.
+	DEVMODEA dm;
+	memset(&dm, 0, sizeof(dm));
+	dm.dmSize = sizeof(dm);
+	if (EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &dm)) {
+		LOG_INFO("Display: %s (%lux%lu@%luHz)", szMonitor, dm.dmPelsWidth, dm.dmPelsHeight, dm.dmDisplayFrequency);
+	}
+
+	char szPath[MAX_PATH] = { 0 };
+	if (GetModuleFileNameA(NULL, szPath, MAX_PATH)) {
+		LOG_INFO("Executable: %s", szPath);
+	}
+
+	if (GetCurrentDirectoryA(MAX_PATH, szPath)) {
+		LOG_INFO("Working directory: %s", szPath);
+	}
+}
+
+//----------------------------------------------------
+
 // polls the game until it's able to run.
 void LaunchMonitor(PVOID v)
 {
+	LOG_INFO("Initializing game...");
+
 	pGame = new CGame();
 	pGame->InitGame();
 
 	while(1) {
 		if(*(PDWORD)ADDR_ENTRY == 7) {
 			if(tSettings.bPlayOnline) {
+				LOG_INFO("Starting game (online mode)");
 				pGame->StartGame();
 				break;
 			} else if(tSettings.bDebug) {
+				LOG_INFO("Starting game (debug mode)");
 				InitScripting();
 				ApplyDebugLevelPatches();
 				break;
@@ -113,11 +201,26 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
 	if(DLL_PROCESS_ATTACH==fdwReason)
 	{
+		Logger_Open();
+
 		OutputDebugString("SA-MP Process Attached\n");
+
+		LOG_INFO("Client started. Version: %s (%s)", BUILD_INFO, SAMP_VERSION);
+		LogSystemInformation();
 
 		hInstance = hinstDLL;
 		InitSettings();
 		//InitKeybinds(); // unfinished
+
+		if(tSettings.bPlayOnline) {
+			LOG_INFO("Launch mode: online");
+			LOG_INFO("Server: %s:%s", tSettings.szConnectHost, tSettings.szConnectPort);
+			LOG_INFO("Nickname: %s", tSettings.szNickName);
+		} else if(tSettings.bDebug) {
+			LOG_INFO("Launch mode: debug");
+		} else {
+			LOG_INFO("Launch mode: idle (no -c or -d switch, client stays inactive)");
+		}
 
 		if(tSettings.bDebug || tSettings.bPlayOnline) {
 			//SetUnhandledExceptionFilter(exc_handler);
@@ -129,8 +232,9 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 			
 			}
 
-			_beginthread(LaunchMonitor,0,NULL);	
+			_beginthread(LaunchMonitor,0,NULL);			
 			OutputDebugString("SA:MP Inited\n");			
+			LOG_INFO("Client attached to the game process");
 		}
 	}
 	else if(DLL_PROCESS_DETACH==fdwReason)
@@ -143,7 +247,11 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 			
 		}
+
+		LOG_INFO("Client shutting down");
+		Logger_Close();
 	}
+
 
 	return TRUE;
 }
@@ -257,7 +365,10 @@ void DoInitStuff()
 	// GAME INIT
 	if(!bGameInited)
 	{	
+		LOG_INFO("Initializing game hooks and UI");
+
 		// Remove the filesystem hooks, since we no longer need them.
+
 		// UninstallFileSystemHooks();
 
 		//timeBeginPeriod(1); // increases the accuracy of Sleep()
@@ -297,6 +408,8 @@ void DoInitStuff()
 		
 		pLabel = new CLabel(pD3DDevice, "Verdana", false);
 
+		LOG_INFO("Graphics initialized (%dx%d)", pGame->GetScreenWidth(), pGame->GetScreenHeight());
+
 
 		// Setting up the commands.
 		SetupCommands();
@@ -324,6 +437,8 @@ void DoInitStuff()
 		pNetGame = new CNetGame(tSettings.szConnectHost,atoi(tSettings.szConnectPort),
 				tSettings.szNickName,tSettings.szConnectPass);
 
+		LOG_INFO("Network initialized, connecting to %s:%s", tSettings.szConnectHost, tSettings.szConnectPort);
+
 		bNetworkInited = TRUE;
 		return;
 	}
@@ -346,6 +461,12 @@ void TheGraphicsLoop()
 	_asm pushad // because we're called from a hook
 
 	DoInitStuff();
+
+	static bool bLoggedFirstFrame = false;
+	if(!bLoggedFirstFrame) {
+		bLoggedFirstFrame = true;
+		LOG_INFO("First frame rendered");
+	}
 
 	SetupD3DFog(TRUE);
 
@@ -371,6 +492,8 @@ void TheGraphicsLoop()
 				delete pNetGame;
 				pNetGame = NULL;
 			}
+			LOG_INFO("Exiting process");
+			Logger_Close();
 			ExitProcess(0);
 		}
 		_asm popad
@@ -408,6 +531,8 @@ void TheGameLoop()
 
 void QuitGame()
 {
+	LOG_INFO("Quit requested");
+
 	if(pNetGame && pNetGame->GetGameState() == GAMESTATE_CONNECTED) {
 		pNetGame->GetRakClient()->Disconnect(500);
 	}	
@@ -510,6 +635,7 @@ void SetStringFromCommandLine(char *szCmdLine, char *szString)
 
 void d3d9DestroyDeviceObjects()
 {
+	LOG_DEBUG("D3D9 device lost");
 	//if (pPlayerTags)
 	//	pPlayerTags->DeleteDeviceObjects();
 
@@ -542,6 +668,8 @@ void d3d9DestroyDeviceObjects()
 
 void d3d9RestoreDeviceObjects()
 {
+	LOG_DEBUG("D3D9 device restored");
+
 	if(pDialogResourceManager) pDialogResourceManager->OnResetDevice();
 
 	//if (pPlayerTags)

@@ -244,22 +244,52 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* pSourceRect, CONST R
 		g_bTakeScreenshot = FALSE;
 		std::string sFileName;
 		GetScreenshotFileName(sFileName);
-	
-		IDirect3DSurface9* pFrontBuffer;
-		pD3DDevice->CreateOffscreenPlainSurface(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &pFrontBuffer, NULL);
-		if (SUCCEEDED(pD3DDevice->GetFrontBufferData(0, pFrontBuffer)))
-		{
-			POINT point = {0, 0};
-			ClientToScreen(pGame->GetMainWindowHwnd(), &point);
-			RECT rect;
-			GetClientRect(pGame->GetMainWindowHwnd(), &rect);
-			rect.left += point.x; rect.right += point.x;
-			rect.top += point.y; rect.bottom += point.y;
 
-			D3DXSaveSurfaceToFile(sFileName.c_str(), D3DXIFF_PNG, pFrontBuffer, NULL, &rect);
-			pChatWindow->AddInfoMessage("Screenshot Taken - %s",sFileName.c_str());
-		} else {
+		// Grab the frame that was just rendered (the render target) instead of the
+		// front buffer: the front buffer is the desktop composition and is black
+		// or clipped in exclusive fullscreen.
+		IDirect3DSurface9 *pRenderTarget = NULL;
+		if (FAILED(pD3DDevice->GetRenderTarget(0, &pRenderTarget)) || !pRenderTarget)
+		{
 			pChatWindow->AddDebugMessage("Unable to save screenshot.");
+			LOG_WARN("Screenshot failed: could not get the render target");
+		}
+		else
+		{
+			D3DSURFACE_DESC desc;
+			pRenderTarget->GetDesc(&desc);
+
+			IDirect3DSurface9 *pSystemMem = NULL;
+			HRESULT hr = pD3DDevice->CreateOffscreenPlainSurface(desc.Width, desc.Height,
+				desc.Format, D3DPOOL_SYSTEMMEM, &pSystemMem, NULL);
+
+			if (SUCCEEDED(hr) && pSystemMem)
+			{
+				hr = pD3DDevice->GetRenderTargetData(pRenderTarget, pSystemMem);
+				if (SUCCEEDED(hr))
+					hr = D3DXSaveSurfaceToFileA(sFileName.c_str(), D3DXIFF_PNG, pSystemMem, NULL, NULL);
+
+				if (SUCCEEDED(hr))
+				{
+					pChatWindow->AddInfoMessage("Screenshot Taken - %s", sFileName.c_str());
+					LOG_INFO("Screenshot saved: %s (%ux%u)", sFileName.c_str(), desc.Width, desc.Height);
+				}
+				else
+				{
+					pChatWindow->AddDebugMessage("Unable to save screenshot.");
+					LOG_WARN("Screenshot failed: 0x%08X while copying/saving %s", hr, sFileName.c_str());
+				}
+
+				pSystemMem->Release();
+			}
+			else
+			{
+				pChatWindow->AddDebugMessage("Unable to save screenshot.");
+				LOG_WARN("Screenshot failed: could not create a %ux%u system memory surface (0x%08X)",
+					desc.Width, desc.Height, hr);
+			}
+
+			pRenderTarget->Release();
 		}
 	}
 

@@ -286,26 +286,32 @@ LRESULT APIENTRY NewWndProc( HWND hwnd,UINT uMsg,
 
 void GetScreenshotFileName(std::string & FileName)
 {
-	std::string ModuleFileName;
-    ModuleFileName.reserve(MAX_PATH);
-    GetModuleFileName(NULL,(char *)(ModuleFileName.data()),MAX_PATH);
-    FileName = ModuleFileName.substr(0, ModuleFileName.find_last_of(":\\"));
+	char ModuleFileName[MAX_PATH] = { 0 };
+	GetModuleFileNameA(NULL, ModuleFileName, MAX_PATH);
 
-    char Buf[MAX_PATH];
-    WIN32_FIND_DATA ffd;
-    HANDLE h;
-    for (int i = 0; i < 1000; i++)
-    {
-        wsprintf(Buf, (FileName + "sa-mp-%03i.png").c_str(), i);
-        h = FindFirstFile(Buf, &ffd);
-        if(h != INVALID_HANDLE_VALUE) {   
+	// Keep the full directory (including the trailing separator), otherwise the
+	// file name gets glued onto the folder name.
+	std::string Directory(ModuleFileName);
+	size_t Separator = Directory.find_last_of("\\/");
+	if (Separator != std::string::npos)
+		Directory = Directory.substr(0, Separator + 1);
+	else
+		Directory.clear();
+
+	char Buf[MAX_PATH];
+	WIN32_FIND_DATAA ffd;
+	for (int i = 0; i < 1000; i++)
+	{
+		_snprintf(Buf, sizeof(Buf) - 1, "%ssa-mp-%03i.png", Directory.c_str(), i);
+		Buf[sizeof(Buf) - 1] = '\0';
+
+		HANDLE h = FindFirstFileA(Buf, &ffd);
+		if (h != INVALID_HANDLE_VALUE)
 			FindClose(h);
-		}
-        else {   
+		else
 			break;
-		}
-    }
-    FileName = Buf;
+	}
+	FileName = Buf;
 }
 
 //----------------------------------------------------

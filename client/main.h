@@ -6,6 +6,8 @@
 
 #include <process.h>
 
+#include "logger.h"
+
 #pragma warning(disable:4005)
 #pragma warning(disable:4996)
 

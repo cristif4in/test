@@ -152,6 +152,8 @@ void InitGame(RPCParameters *rpcParams)
 	pNetGame->SetGameState(GAMESTATE_CONNECTED);
 	if (pLocalPlayer) pLocalPlayer->HandleClassSelection();
 
+	LOG_INFO("Connected to \"%.64s\" (%d player slots)", pNetGame->m_szHostName, MAX_PLAYERS);
+
 	pChatWindow->AddDebugMessage("Connected to %.64s",pNetGame->m_szHostName);
 
 }
