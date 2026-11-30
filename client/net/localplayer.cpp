@@ -1162,6 +1162,15 @@ BOOL CLocalPlayer::Spawn()
 		RELIABLE_SEQUENCED,0,false, UNASSIGNED_NETWORK_ID, NULL);
 
 	m_iDisplayZoneTick = GetTickCount() + 1000;
+
+	static bool bLoggedFirstSpawn = false;
+	if(!bLoggedFirstSpawn) {
+		bLoggedFirstSpawn = true;
+		if(pNetGame && pNetGame->m_dwJoinTick) {
+			LOG_INFO("First spawn after %.2f s (from join)",
+				(double)(GetTickCount() - pNetGame->m_dwJoinTick) / 1000.0);
+		}
+	}
 	
 	return TRUE;
 }

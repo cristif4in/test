@@ -235,9 +235,94 @@ BOOL CALLBACK GuiDlgProcMain(HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam)
 
 //----------------------------------------------------
 
+//----------------------------------------------------
+// Crash reporting: everything below the fault ends up in client.log, which is
+// what a report needs. The module list identifies where the fault landed.
+
+static void LogCrashModules(DWORD dwFaultAddress)
+{
+	HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+	if(hSnapshot == INVALID_HANDLE_VALUE) {
+		LOG_ERROR("Crash: module snapshot failed (error %lu)", GetLastError());
+		return;
+	}
+
+	MODULEENTRY32 me32;
+	me32.dwSize = sizeof(me32);
+	bool bFound = false;
+
+	if(Module32First(hSnapshot, &me32)) {
+		do {
+			DWORD dwBase = (DWORD)me32.modBaseAddr;
+			DWORD dwEnd = dwBase + me32.modBaseSize;
+
+			if(dwFaultAddress >= dwBase && dwFaultAddress < dwEnd) {
+				LOG_ERROR("Crash: faulting module %s+0x%X (%s)",
+					me32.szModule, dwFaultAddress - dwBase, me32.szExePath);
+				bFound = true;
+			}
+
+			LOG_DEBUG("Crash: module %s base=0x%08X size=0x%X",
+				me32.szModule, dwBase, me32.modBaseSize);
+		} while(Module32Next(hSnapshot, &me32));
+	}
+
+	CloseHandle(hSnapshot);
+
+	if(!bFound) {
+		LOG_ERROR("Crash: no module owns address 0x%08X", dwFaultAddress);
+	}
+}
+
+//----------------------------------------------------
+
+void LogCrashReport(_EXCEPTION_POINTERS *pInfo)
+{
+	static volatile LONG lBusy = 0;
+	if(InterlockedCompareExchange(&lBusy, 1, 0) != 0) return;
+
+	LOG_ERROR("==================== CRASH ====================");
+
+	if(pInfo && pInfo->ExceptionRecord) {
+		EXCEPTION_RECORD *pRecord = pInfo->ExceptionRecord;
+		DWORD dwAddress = (DWORD)pRecord->ExceptionAddress;
+
+		LOG_ERROR("Crash: code 0x%08X at 0x%08X (flags 0x%X)",
+			pRecord->ExceptionCode, dwAddress, pRecord->ExceptionFlags);
+
+		if(pRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && pRecord->NumberParameters >= 2) {
+			LOG_ERROR("Crash: access violation %s address 0x%08X",
+				pRecord->ExceptionInformation[0] ? "writing" : "reading",
+				(DWORD)pRecord->ExceptionInformation[1]);
+		}
+
+		LogCrashModules(dwAddress);
+	}
+
+	if(pInfo && pInfo->ContextRecord) {
+		CONTEXT *pCtx = pInfo->ContextRecord;
+		LOG_ERROR("Crash: EAX 0x%08X EBX 0x%08X ECX 0x%08X EDX 0x%08X",
+			pCtx->Eax, pCtx->Ebx, pCtx->Ecx, pCtx->Edx);
+		LOG_ERROR("Crash: ESI 0x%08X EDI 0x%08X EBP 0x%08X ESP 0x%08X",
+			pCtx->Esi, pCtx->Edi, pCtx->Ebp, pCtx->Esp);
+		LOG_ERROR("Crash: EIP 0x%08X EFLAGS 0x%08X", pCtx->Eip, pCtx->EFlags);
+	}
+
+	LOG_ERROR("Crash: gta version %d, game state %d",
+		iGtaVersion, pNetGame ? pNetGame->GetGameState() : -1);
+
+	LOG_ERROR("================== END CRASH ==================");
+}
+
+//----------------------------------------------------
+
 LONG WINAPI exc_handler(_EXCEPTION_POINTERS* exc_inf)
 {
+	LogCrashReport(exc_inf);
+
 	pContextRecord = exc_inf->ContextRecord;
+
+	if(!pGame) return EXCEPTION_CONTINUE_SEARCH;
 	
 	ShowWindow(pGame->GetMainWindowHwnd(),SW_MINIMIZE);
 	DialogBox((HINSTANCE)hInstance,MAKEINTRESOURCE(IDD_DIALOG1),pGame->GetMainWindowHwnd(),(DLGPROC)GuiDlgProcMain);

@@ -152,7 +152,22 @@ void InitGame(RPCParameters *rpcParams)
 	pNetGame->SetGameState(GAMESTATE_CONNECTED);
 	if (pLocalPlayer) pLocalPlayer->HandleClassSelection();
 
-	LOG_INFO("Connected to \"%.64s\" (%d player slots)", pNetGame->m_szHostName, MAX_PLAYERS);
+	pNetGame->m_dwJoinTick = GetTickCount();
+
+	if(pNetGame->m_dwConnectPhaseStart) {
+		LOG_INFO("Joined \"%.64s\" after %.2f s (weather %u, time %02u:%02u, %d spawn(s), %d player slots)",
+			pNetGame->m_szHostName,
+			(double)(pNetGame->m_dwJoinTick - pNetGame->m_dwConnectPhaseStart) / 1000.0,
+			(unsigned)pNetGame->m_byteWeather,
+			(unsigned)pNetGame->m_byteWorldTime, (unsigned)pNetGame->m_byteWorldMinute,
+			pNetGame->m_iSpawnsAvailable, MAX_PLAYERS);
+	} else {
+		LOG_INFO("Joined \"%.64s\" (weather %u, time %02u:%02u, %d spawn(s), %d player slots)",
+			pNetGame->m_szHostName,
+			(unsigned)pNetGame->m_byteWeather,
+			(unsigned)pNetGame->m_byteWorldTime, (unsigned)pNetGame->m_byteWorldMinute,
+			pNetGame->m_iSpawnsAvailable, MAX_PLAYERS);
+	}
 
 	pChatWindow->AddDebugMessage("Connected to %.64s",pNetGame->m_szHostName);
 

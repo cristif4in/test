@@ -82,6 +82,8 @@ CNetGame::CNetGame(PCHAR szHostOrIp, int iPort,
 
 	m_dwLastConnectAttempt = GetTickCount();
 	m_iGameState = GAMESTATE_WAIT_CONNECT;
+	m_dwConnectPhaseStart = 0;
+	m_dwJoinTick = 0;
 	
 	m_iSpawnsAvailable = 0;
 	m_byteWorldTime = 12;
@@ -164,6 +166,8 @@ void CNetGame::ShutdownForGameModeRestart()
 	}
 
 	m_iGameState = GAMESTATE_RESTARTING;
+	m_dwConnectPhaseStart = 0;
+	m_dwJoinTick = 0;
 
 	pChatWindow->AddInfoMessage("Game mode restarting..");
 
@@ -313,6 +317,14 @@ void CNetGame::Process()
 			}
 			iMenuBench += GetTickCount() - dwStartTick;
 		}
+
+		// Periodic network health line, so lag reports can be diagnosed from
+		// client.log without asking for a screenshot of the F5 overlay.
+		static DWORD dwLastStatsLog = 0;
+		if(GetTickCount() - dwLastStatsLog > 30000) {
+			dwLastStatsLog = GetTickCount();
+			LogNetworkStatistics();
+		}
 	}
 	else {
 		CPlayerPed *pPlayer = pGame->FindPlayerPed(); 
@@ -333,12 +345,40 @@ void CNetGame::Process()
 	if( GetGameState() == GAMESTATE_WAIT_CONNECT && 
 		(GetTickCount() - m_dwLastConnectAttempt) > 3000) 
 	{
+		if(m_dwConnectPhaseStart == 0) m_dwConnectPhaseStart = GetTickCount();
+
 		if(pChatWindow) pChatWindow->AddDebugMessage("Connecting to %s:%d...",m_szHostOrIp,m_iPort);
 		LOG_INFO("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
 		m_pRakClient->Connect(m_szHostOrIp,m_iPort,0,0,5);
 		m_dwLastConnectAttempt = GetTickCount();
 		SetGameState(GAMESTATE_CONNECTING);
 	}
+}
+
+//----------------------------------------------------
+// NETWORK STATISTICS
+//----------------------------------------------------
+
+void CNetGame::LogNetworkStatistics()
+{
+	if(!m_pRakClient) return;
+
+	RakNetStatisticsStruct *pStats = m_pRakClient->GetStatistics();
+	if(!pStats) return;
+
+	int iPing = m_pRakClient->GetAveragePing();
+
+	unsigned uiGoodPackets = pStats->packetsReceived;
+	unsigned uiBadPackets = pStats->packetsWithBadCRCReceived;
+	unsigned uiTotalPackets = uiGoodPackets + uiBadPackets;
+
+	double fLossPercent = uiTotalPackets > 0 ?
+		(100.0 * (double)uiBadPackets / (double)uiTotalPackets) : 0.0;
+	double fKiloBytesPerSecond = (pStats->bitsPerSecond / 8.0) / 1024.0;
+
+	LOG_INFO("Network stats: ping=%d ms, loss=%.2f%% (%u bad of %u pkts), %.1f KB/s, sent=%u pkts, recv=%u pkts, resends=%u msgs",
+		iPing, fLossPercent, uiBadPackets, uiTotalPackets, fKiloBytesPerSecond,
+		pStats->packetsSent, uiGoodPackets, pStats->messageResends);
 }
 
 //----------------------------------------------------
@@ -748,6 +788,8 @@ void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
 	LOG_WARN("Server closed the connection");
+	m_dwConnectPhaseStart = 0;
+	m_dwJoinTick = 0;
 	pChatWindow->AddDebugMessage("Server closed the connection.");
 	m_pRakClient->Disconnect(0);
 }
@@ -757,6 +799,8 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
 	LOG_WARN("Lost connection to the server, reconnecting");
+	m_dwConnectPhaseStart = 0;
+	m_dwJoinTick = 0;
 	pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
 	ShutdownForGameModeRestart();
     SetGameState(GAMESTATE_WAIT_CONNECT);	
@@ -883,7 +927,12 @@ int gen_gpci(char buf[64], unsigned long factor) /* by bartekdvd */
 
 void CNetGame::Packet_ConnectionSucceeded(Packet *p)
 {
-	LOG_INFO("Connection accepted by the server, sending client join");
+	if(m_dwConnectPhaseStart) {
+		LOG_INFO("Connection accepted after %.2f s, sending client join",
+			(double)(GetTickCount() - m_dwConnectPhaseStart) / 1000.0);
+	} else {
+		LOG_INFO("Connection accepted by the server, sending client join");
+	}
 
 	if(pChatWindow) {
 		pChatWindow->AddDebugMessage("Connection success. Loading network game...");

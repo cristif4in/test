@@ -51,6 +51,7 @@ private:
 	int					m_iCheckLoadedStuff;
 	
 	void UpdateNetwork();
+	void LogNetworkStatistics();
 
 	// Packet handlers
 	void Packet_AimSync(Packet *p);
@@ -94,6 +95,8 @@ public:
 	float		m_fNameTagDrawDistance; // The distance which players will start rendering nametags
 	bool		m_bDisableEnterExits; // Interior enter/exits disabled?
 	DWORD		m_dwMapIcon[32];
+	DWORD		m_dwConnectPhaseStart; // tick of the first connect attempt of this cycle
+	DWORD		m_dwJoinTick;           // tick the server finished InitGame
 	
 	char m_szHostName[255];
 	char m_szHostOrIp[128];
