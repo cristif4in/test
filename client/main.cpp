@@ -152,7 +152,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 
 DWORD dwFogEnabled = 0;
 DWORD dwFogColor = 0x00FF00FF;
-BOOL gDisableAllFog = FALSE;
+BOOL gDisableAllFog = TRUE;
 
 void SetupD3DFog(BOOL bEnable)
 {
