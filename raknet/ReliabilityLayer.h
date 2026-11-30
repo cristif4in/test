@@ -332,6 +332,12 @@ private:
 	unsigned sendPacketCount, receivePacketCount;
 	RakNetTimeNS ackTimeIncrement;
 
+	// Inbound rate limiting, ported from the newer RakNet v2 (open.mp) fork
+	RakNetTimeNS acksLimitWindowStart;
+	unsigned int acksLimitFrameCounter, acksLimitSecondCounter;
+	RakNetTimeNS messagesLimitWindowStart;
+	unsigned int messagesLimitFrameCounter, messagesLimitSecondCounter;
+
 #ifdef __USE_IO_COMPLETION_PORTS
 	///\note Windows Port only
 	SOCKET readWriteSocket;

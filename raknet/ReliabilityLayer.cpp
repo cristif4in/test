@@ -35,6 +35,13 @@
 #endif
 
 static const int DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE=512;
+// Inbound rate limits ported from the newer RakNet (RakNetv2 / open.mp fork).
+// The client has no config file, so these keep the defaults that fork ships
+// with. They bound how much work a single peer can make us do per second and
+// how far an out-of-order message number may push the received-packet queue.
+static const unsigned int SAMP_ACKS_LIMIT = 4000;          // acknowledgement numbers per second
+static const unsigned int SAMP_MESSAGES_LIMIT = 3200;      // data messages per second
+static const unsigned int SAMP_MESSAGEHOLE_LIMIT = 3000;   // holes / out-of-order messages
 static const float PACKETLOSS_TOLERANCE=.02f; // What percentile packetloss we are willing to accept as background noise.
 static const double MINIMUM_SEND_BPS=14400.0; // Won't go below this send rate
 static const double STARTING_SEND_BPS=28800.0; // What send rate to start at.
@@ -212,6 +219,13 @@ void ReliabilityLayer::InitializeVariables( void )
 	sendPacketCount=receivePacketCount=0;
 	SetPing( 1000 );
 	resendList.Preallocate(RESEND_TREE_ORDER*2);
+
+	acksLimitWindowStart=lastUpdateTime;
+	acksLimitFrameCounter=0;
+	acksLimitSecondCounter=0;
+	messagesLimitWindowStart=lastUpdateTime;
+	messagesLimitFrameCounter=0;
+	messagesLimitSecondCounter=0;
 }
 
 //-------------------------------------------------------------------------------------------------------
@@ -390,9 +404,30 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 				return false;
 			}
 
+			// A legit peer never acknowledges thousands of consecutive packets at
+			// once; such a range only exists to make us walk a huge loop.
+			if (incomingAcks.ranges[i].maxIndex - incomingAcks.ranges[i].minIndex > SAMP_MESSAGEHOLE_LIMIT)
+			{
+				incomingAcks.Clear();
+				return true; // Dropped on purpose; not a modified packet.
+			}
+
 			for (messageNumber=incomingAcks.ranges[i].minIndex; messageNumber >= incomingAcks.ranges[i].minIndex && messageNumber <= incomingAcks.ranges[i].maxIndex; messageNumber++)
 			{
 				hasAcks=true;
+
+				++acksLimitFrameCounter;
+				if (time - acksLimitWindowStart > (RakNetTimeNS)1000000)
+				{
+					acksLimitWindowStart = time;
+					acksLimitSecondCounter = acksLimitFrameCounter;
+					acksLimitFrameCounter = 0;
+				}
+				if (acksLimitSecondCounter > SAMP_ACKS_LIMIT)
+				{
+					incomingAcks.Clear();
+					return true; // Dropped on purpose; not a modified packet.
+				}
 
 				// SHOW - ack received
 				//printf("Got Ack for %i. resendList.Size()=%i sendQueue[0].Size() = %i\n",internalPacket->messageNumber, resendList.Size(), sendQueue[0].Size());
@@ -513,6 +548,16 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 				// Got a higher count out of order packet whose messageNumber is higher than we have ever got
 
 				// Add 0 times to the queue until (messageNumber - baseIndex) < queue size.
+				// Cap how far a single message number can push the queue. Without this a
+				// spoofed high message number grows the hole queue by thousands of
+				// entries (and their timers) in one datagram.
+				if (holeCount > SAMP_MESSAGEHOLE_LIMIT)
+				{
+					delete [] internalPacket->data;
+					internalPacketPool.ReleasePointer( internalPacket );
+					goto CONTINUE_SOCKET_DATA_PARSE_LOOP;
+				}
+
 				while ((MessageNumberType)(holeCount) > hasReceivedPacketQueue.Size())
 					hasReceivedPacketQueue.Push(time+(RakNetTimeNS)timeoutTime*1000); // Didn't get this packet - set the time to give up waiting
 				hasReceivedPacketQueue.Push(0); // Got the packet
@@ -527,6 +572,20 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 			{
 				hasReceivedPacketQueue.Pop();
 				++receivedPacketsBaseIndex;
+			}
+
+			++messagesLimitFrameCounter;
+			if (time - messagesLimitWindowStart > (RakNetTimeNS)1000000)
+			{
+				messagesLimitWindowStart = time;
+				messagesLimitSecondCounter = messagesLimitFrameCounter;
+				messagesLimitFrameCounter = 0;
+			}
+			if (messagesLimitSecondCounter > SAMP_MESSAGES_LIMIT)
+			{
+				delete [] internalPacket->data;
+				internalPacketPool.ReleasePointer( internalPacket );
+				return true; // Dropped on purpose; not a modified packet.
 			}
 
 			statistics.messagesReceived++;
@@ -712,6 +771,15 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 				{
 				//	assert(waitingForOrderedPacketReadIndex[ internalPacket->orderingChannel ] < internalPacket->orderingIndex);
 					statistics.orderedMessagesOutOfOrder++;
+
+					// Stop hoarding packets once a peer has sent this many out-of-order
+					// ordered messages; the ordering list would otherwise grow without bound.
+					if (statistics.orderedMessagesOutOfOrder > SAMP_MESSAGEHOLE_LIMIT)
+					{
+						delete [] internalPacket->data;
+						internalPacketPool.ReleasePointer( internalPacket );
+						goto CONTINUE_SOCKET_DATA_PARSE_LOOP;
+					}
 
 					// This is a newer ordered packet than we are waiting for. Store it for future use
 					AddToOrderingList( internalPacket );
