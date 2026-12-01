@@ -359,10 +359,14 @@ void CNetGame::Process()
 			pCamera->LookAtPoint(-276.7370f,2242.7578f,129.6658f,2);
 			pGame->DisplayHud(FALSE);
 
-			// Clear any message GTA queued (the intro's location caption uses
-			// the big-print stack) and the cutscene widescreen flag every frame.
-			ScriptCommand(&text_clear_all);
-			ScriptCommand(&toggle_widescreen, 0);
+			// The vanilla intro keeps trying to draw its big location caption
+			// and widescreen letterbox over the panorama. Clear the message
+			// stack (big prints use their own per-style slots) and the cutscene
+			// widescreen flag every frame.
+			*(PBYTE)0xB6F065 = 0;
+			((void (__cdecl *)(char))0x69EE00)(0);
+			for (int iStyle = 0; iStyle < 8; iStyle++)
+				((void (__cdecl *)(unsigned short))0x69ED80)((unsigned short)iStyle);
 		}
 	}
 

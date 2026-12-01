@@ -11,46 +11,6 @@ BOOL bExceptionDisplayed=FALSE;
 
 extern CChatWindow *pChatWindow;
 
-//----------------------------------------------------------
-// GTA's command processor calls the opcode handler with `call edx`
-// (0xFF 0xD2) at this offset. Writing `mov edx, eax` (0x8B 0xD0) skips the
-// handler, which is how libsamp keeps the single-player intro script from
-// running before the online spawn.
-
-#define SCRIPT_GATE_ADDR	0x469EF5
-
-static BOOL bScriptsSuppressed = FALSE;
-
-static void Scripts_SetGate(BOOL bEnabled)
-{
-	DWORD dwOldProtect = 0;
-
-	if(!VirtualProtect((PVOID)SCRIPT_GATE_ADDR, 2, PAGE_EXECUTE_READWRITE, &dwOldProtect))
-		return;
-
-	*(PBYTE)SCRIPT_GATE_ADDR = bEnabled ? 0xFF : 0x8B;
-	*(PBYTE)(SCRIPT_GATE_ADDR + 1) = bEnabled ? 0xD2 : 0xD0;
-
-	VirtualProtect((PVOID)SCRIPT_GATE_ADDR, 2, dwOldProtect, &dwOldProtect);
-	FlushInstructionCache(GetCurrentProcess(), (PVOID)SCRIPT_GATE_ADDR, 2);
-}
-
-void Scripts_Suppress(BOOL bSuppress)
-{
-	extern int iGtaVersion;
-
-	// The gate bytes are from the 1.0 US executable. On anything else leave
-	// the game scripts alone rather than write to a random address.
-	if(iGtaVersion != GTASA_VERSION_USA10) {
-		if(bSuppress) LOG_WARN("Script gate: unsupported GTA version %d, intro not suppressed", iGtaVersion);
-		return;
-	}
-
-	bScriptsSuppressed = bSuppress;
-	Scripts_SetGate(!bSuppress);
-	LOG_INFO("Script gate: %s", bSuppress ? "suppressed until spawn" : "enabled");
-}
-
 int __declspec(naked) ExecuteScriptBuf()
 {
 	__asm
@@ -156,9 +116,6 @@ int ScriptCommand(const SCRIPT_COMMAND* pScriptCommand, ...)
 
 	// Execute script stub.
 	int result =0;
-	BOOL bGateWasSuppressed = bScriptsSuppressed;
-
-	if(bGateWasSuppressed) Scripts_SetGate(TRUE);
 	
 	try { // REENABLE BEFORE RELEASE!!
 		result = ExecuteScriptBuf();
@@ -175,8 +132,6 @@ int ScriptCommand(const SCRIPT_COMMAND* pScriptCommand, ...)
 			bExceptionDisplayed = TRUE;
 		}
 	}
-
-	if(bGateWasSuppressed) Scripts_SetGate(FALSE);
 
 	return result;
 }

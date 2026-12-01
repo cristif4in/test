@@ -197,10 +197,6 @@ void CGame::StartGame()
 	// frame of the load kick. The pre-connect branch in CNetGame::Process
 	// keeps it off until the player spawns.
 	DisplayHud(FALSE);
-
-	// Keep GTA's single-player intro script from running until the online
-	// spawn; otherwise the intro owns the camera and controls.
-	Scripts_Suppress(TRUE);
 }
 
 //-----------------------------------------------------------

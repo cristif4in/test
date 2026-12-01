@@ -1096,9 +1096,6 @@ BOOL CLocalPlayer::Spawn()
 {
 	if(!m_bHasSpawnInfo) return FALSE;
 
-	// The online spawn is in progress: GTA's own scripts can run again.
-	Scripts_Suppress(FALSE);
-
 	CCamera			*pGameCamera;
 	pGameCamera = pGame->GetCamera();
 	pGameCamera->Restore();
