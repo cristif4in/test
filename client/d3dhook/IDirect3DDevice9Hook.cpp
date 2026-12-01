@@ -60,9 +60,6 @@ char szBuffer[128];
 extern void CallRwRenderStateSet(int state, int option);
 extern void SetupD3DFog(BOOL bEnable);
 
-extern DWORD dwD3D9DllBaseAddr;
-extern DWORD dwD3D9DllSize;
-
 //-------------------------------------------
 void __stdcall RenderPlayerTags()
 {

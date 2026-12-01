@@ -81,7 +81,6 @@ void SwitchWindowedMode();
 extern void InstallGameAndGraphicsLoopHooks();
 extern void InitScripting();
 extern void ApplyDebugLevelPatches();
-extern void CheckDuplicateD3D9Dlls();
 
 //----------------------------------------------------
 // Writes the machine information to client.log. Called once at load time.
@@ -438,10 +437,6 @@ void DoInitStuff()
 
 	// NET GAME INIT
 	if(!bNetworkInited && tSettings.bPlayOnline) {
-
-#ifndef _DEBUG
-	CheckDuplicateD3D9Dlls();
-#endif
 
 		pNetGame = new CNetGame(tSettings.szConnectHost,atoi(tSettings.szConnectPort),
 				tSettings.szNickName,tSettings.szConnectPass);

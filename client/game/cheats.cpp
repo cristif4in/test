@@ -1,7 +1,6 @@
 #include "../main.h"
 #include "util.h"
 #include <process.h>
-#include <Tlhelp32.h>
 
 #define WEAPON_DATA_SIZE (28*13)
 
@@ -24,11 +23,6 @@ void UnFuck(DWORD,int);
 
 extern CChatWindow *pChatWindow;
 extern CNetGame *pNetGame;
-
-int iDupeD3D9DllsWasVerified=0;
-
-DWORD dwD3D9DllBaseAddr=0;
-DWORD dwD3D9DllSize=0;
 
 //----------------------------------------------------------
 
@@ -68,66 +62,6 @@ void DoCheatDataStoring()
 
 	dwCamTargetEnt2 = *(PDWORD)0xB6F5F0;
 	*(PDWORD)0xB6F5F0 = 0;
-}
-
-//----------------------------------------------------------
-
-void CheckDuplicateD3D9Dlls()
-{
-    HANDLE        hModuleSnap = NULL; 
-	MODULEENTRY32 me32;
-	int iFoundD3D9Dll=40736;
-	char szModule[1024];
-	DWORD dwCurImageSize=0;
-	DWORD dwCurDllBase=0;
-
-	hModuleSnap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId()); 
-
-	if(hModuleSnap == INVALID_HANDLE_VALUE) {
-		iFoundD3D9Dll = 347983;
-		return;
-	}
-
-	me32.dwSize = sizeof(MODULEENTRY32);
-
-	if(!Module32First(hModuleSnap,&me32))
-	{
-		CloseHandle( hModuleSnap );     // Must clean up the snapshot object!
-		iFoundD3D9Dll = 348403;
-		return;
-	}
-
-	do
-	{
-		strcpy(szModule,me32.szModule);
-		dwCurImageSize = me32.modBaseSize;
-		dwCurDllBase = (DWORD)me32.modBaseAddr;
-		
-		if(		szModule[4] == '.'
-			&&	szModule[6] == 'l'
-			&&	szModule[7] == 'l'
-			&&	szModule[1] == '3'
-			&&	szModule[3] == '9'		
-			&&	szModule[0] == 'd'
-			&&	szModule[2] == 'd'
-			&&	szModule[5] == 'd' ) {
-				iFoundD3D9Dll++;
-				dwD3D9DllSize = dwCurImageSize;
-				dwD3D9DllBaseAddr = dwCurDllBase;
-
-		}
-	} while( Module32Next( hModuleSnap, &me32 ) );
-
-	iDupeD3D9DllsWasVerified = 1;
-	CloseHandle( hModuleSnap );
-
-	// If there is more than 1 d3d9.dll or its image size is less than
-	// 0x00100000 FORCE_EXIT.
-	if(iFoundD3D9Dll >= 40738 || dwD3D9DllSize < 0x00100000) {
-		FORCE_EXIT( 348403 );
-	}
-
-	return;
 }
 
 //----------------------------------------------------------
