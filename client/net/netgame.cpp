@@ -329,7 +329,6 @@ void CNetGame::Process()
 	else {
 		static DWORD dwSceneStart = 0;
 		static DWORD dwLastRefresh = 0;
-		static BOOL bFrontendSettled = FALSE;
 
 		CPlayerPed *pPlayer = pGame->FindPlayerPed();
 		CCamera *pCamera = pGame->GetCamera();
@@ -346,23 +345,6 @@ void CNetGame::Process()
 					pPlayer->TeleportTo(1500.0f,-887.0979f,32.56055f);
 			}
 
-			// entry=8/game_started=1 is only the new-game load kick. Leaving
-			// it set makes GTA keep running the vanilla intro cutscene with its
-			// HUD until the server sends InitGame. Settle to the loaded
-			// frontend state once the world has had a second to settle, the way
-			// libsamp's pre-connect bridge does, so the intro stops and the
-			// panorama camera owns the screen.
-			if (!bFrontendSettled && (now - dwSceneStart) >= 1000) {
-				*(PDWORD)ADDR_ENTRY = 9;
-				*(PBYTE)ADDR_GAME_STARTED = 0;
-				*(PBYTE)ADDR_STARTGAME = 0;
-				*(PBYTE)ADDR_MENU = 0;
-				*(PBYTE)ADDR_MENU2 = 0;
-				*(PBYTE)ADDR_MENU3 = 0;
-				bFrontendSettled = TRUE;
-				LOG_INFO("Pre-connect: settled GTA frontend (entry=9), vanilla intro stopped");
-			}
-
 			// Stream the world in around the camera target, now and every 500ms
 			if (now - dwLastRefresh > 500) {
 				dwLastRefresh = now;
@@ -376,11 +358,14 @@ void CNetGame::Process()
 			pCamera->LookAtPoint(1406.65f,-795.7716f,32.0f,2);
 			pGame->DisplayHud(FALSE);
 
-			// Freezing the intro leaves its big location caption and the
-			// widescreen letterbox bars on screen. Clear GTA's message stack
-			// and the cutscene widescreen flag so only the panorama shows.
+			// The vanilla intro keeps trying to draw its big location caption
+			// and widescreen letterbox over the panorama. Clear the message
+			// stack (big prints use their own per-style slots) and the cutscene
+			// widescreen flag every frame.
 			*(PBYTE)0xB6F065 = 0;
 			((void (__cdecl *)(char))0x69EE00)(0);
+			for (int iStyle = 0; iStyle < 8; iStyle++)
+				((void (__cdecl *)(unsigned short))0x69ED80)((unsigned short)iStyle);
 		}
 	}
 
