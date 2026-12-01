@@ -18,13 +18,13 @@ public:
 
 	// Find out if the slot is inuse.
 	BOOL GetSlotState(BYTE byteObjectID) {
-		if(byteObjectID > MAX_OBJECTS) { return FALSE; }
+		if(byteObjectID >= MAX_OBJECTS) { return FALSE; }
 		return m_bObjectSlotState[byteObjectID];
 	};
 
 	// Retrieve a vehicle
 	CObject* GetAt(BYTE byteObjectID) {
-		if(byteObjectID> MAX_OBJECTS || !m_bObjectSlotState[byteObjectID]) { return NULL; }
+		if(byteObjectID >= MAX_OBJECTS || !m_bObjectSlotState[byteObjectID]) { return NULL; }
 		return m_pObjects[byteObjectID];
 	};
 

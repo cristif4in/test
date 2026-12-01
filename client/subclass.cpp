@@ -96,6 +96,12 @@ BOOL HandleKeyPress(DWORD vKey)
 			break;
 
 		case VK_F8:
+		{
+			// Debounce: the key state is polled, so a held F8 would spam captures.
+			static DWORD dwLastScreenshotTick = 0;
+			if(GetTickCount() - dwLastScreenshotTick < 500) break;
+			dwLastScreenshotTick = GetTickCount();
+
 			if(!Screenshot_IsEnabled()) {
 				pChatWindow->AddDebugMessage("Screenshots are disabled in config.ini.");
 				break;
@@ -103,7 +109,8 @@ BOOL HandleKeyPress(DWORD vKey)
 
 			g_bTakeScreenshot = TRUE;
 			break;
-			
+		}
+
 		case VK_F9:			
 			pDeathWindow->ToggleEnabled();
 			break;
@@ -295,19 +302,15 @@ void GetScreenshotFileName(std::string & FileName)
 	std::string Directory(UserFiles_GetPath());
 	Directory += "\\screenshots\\";
 
-	char Buf[MAX_PATH];
-	WIN32_FIND_DATAA ffd;
-	for (int i = 0; i < 1000; i++)
-	{
-		_snprintf(Buf, sizeof(Buf) - 1, "%ssa-mp-%03i.png", Directory.c_str(), i);
-		Buf[sizeof(Buf) - 1] = '\0';
+	SYSTEMTIME time;
+	GetLocalTime(&time);
 
-		HANDLE h = FindFirstFileA(Buf, &ffd);
-		if (h != INVALID_HANDLE_VALUE)
-			FindClose(h);
-		else
-			break;
-	}
+	char Buf[MAX_PATH];
+	_snprintf(Buf, sizeof(Buf) - 1, "%sSA-MP-%04d-%02d-%02d_%02d-%02d-%02d.png",
+		Directory.c_str(), time.wYear, time.wMonth, time.wDay,
+		time.wHour, time.wMinute, time.wSecond);
+	Buf[sizeof(Buf) - 1] = '\0';
+
 	FileName = Buf;
 }
 

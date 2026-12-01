@@ -305,6 +305,10 @@ static void		  **ppDeviceVtable		= NULL;
 
 HRESULT __stdcall Hooked_Present(IDirect3DDevice9 *pDevice, CONST RECT* pSourceRect, CONST RECT* pDestRect, HWND hDestWindowOverride, CONST RGNDATA* pDirtyRegion)
 {
+	// Save the whole device state and put it back after the overlay is drawn,
+	// otherwise GTA renders the next frame with our text/draw state.
+	IDirect3DStateBlock9 *pOverlayStateBlock = NULL;
+	pDevice->CreateStateBlock(D3DSBT_ALL, &pOverlayStateBlock);
 
 	if(!pGame->IsMenuActive())
 	{
@@ -462,6 +466,11 @@ HRESULT __stdcall Hooked_Present(IDirect3DDevice9 *pDevice, CONST RECT* pSourceR
 
 	// Captured here, after the chat, command box, build tag and player tags are
 	// drawn, so the saved image matches what is on screen.
+	if(pOverlayStateBlock) {
+		pOverlayStateBlock->Apply();
+		pOverlayStateBlock->Release();
+	}
+
 	if (g_bTakeScreenshot)
 	{
 		g_bTakeScreenshot = FALSE;

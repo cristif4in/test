@@ -383,6 +383,11 @@ void DoInitStuff()
 		pD3DDevice = (IDirect3DDevice9 *)pGame->GetD3DDevice();
 		D3D9Hook_Install(pD3DDevice);
 
+		// Time passing is stopped by the multiplayer patch even without the
+		// explicit call; ret the routine so the in-game clock keeps running.
+		*(BYTE *)0x52CF10 = 0xC3;
+		LOG_INFO("Patched time passing at 0x52CF10");
+
 		// Create instances of the chat and input classes.
 		pDefaultFont = new CFontRender(pD3DDevice);
 		pChatWindow = new CChatWindow(pD3DDevice,pDefaultFont->m_pD3DFont);
