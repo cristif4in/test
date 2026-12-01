@@ -192,6 +192,11 @@ void CGame::StartGame()
 	*(PBYTE)ADDR_GAME_STARTED = 1;
 	*(PBYTE)ADDR_MENU = 0;
 	*(PBYTE)ADDR_STARTGAME = 0;		
+
+	// Hide the vanilla HUD (area names, help text, radar) from the first
+	// frame of the load kick. The pre-connect branch in CNetGame::Process
+	// keeps it off until the player spawns.
+	DisplayHud(FALSE);
 }
 
 //-----------------------------------------------------------

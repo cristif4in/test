@@ -329,6 +329,7 @@ void CNetGame::Process()
 	else {
 		static DWORD dwSceneStart = 0;
 		static DWORD dwLastRefresh = 0;
+		static BOOL bFrontendSettled = FALSE;
 
 		CPlayerPed *pPlayer = pGame->FindPlayerPed();
 		CCamera *pCamera = pGame->GetCamera();
@@ -343,6 +344,23 @@ void CNetGame::Process()
 					pPlayer->RemoveFromVehicleAndPutAt(1500.0f,-887.0979f,32.56055f);
 				else
 					pPlayer->TeleportTo(1500.0f,-887.0979f,32.56055f);
+			}
+
+			// entry=8/game_started=1 is only the new-game load kick. Leaving
+			// it set makes GTA keep running the vanilla intro cutscene with its
+			// HUD until the server sends InitGame. Settle to the loaded
+			// frontend state once the world has had a second to settle, the way
+			// libsamp's pre-connect bridge does, so the intro stops and the
+			// panorama camera owns the screen.
+			if (!bFrontendSettled && (now - dwSceneStart) >= 1000) {
+				*(PDWORD)ADDR_ENTRY = 9;
+				*(PBYTE)ADDR_GAME_STARTED = 0;
+				*(PBYTE)ADDR_STARTGAME = 0;
+				*(PBYTE)ADDR_MENU = 0;
+				*(PBYTE)ADDR_MENU2 = 0;
+				*(PBYTE)ADDR_MENU3 = 0;
+				bFrontendSettled = TRUE;
+				LOG_INFO("Pre-connect: settled GTA frontend (entry=9), vanilla intro stopped");
 			}
 
 			// Stream the world in around the camera target, now and every 500ms
