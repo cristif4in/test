@@ -340,33 +340,21 @@ void CNetGame::Process()
 			if (!dwSceneStart) {
 				dwSceneStart = now;
 				if(pPlayer->IsInVehicle())
-					pPlayer->RemoveFromVehicleAndPutAt(-276.7370f,2242.7578f,129.6658f);
+					pPlayer->RemoveFromVehicleAndPutAt(1500.0f,-887.0979f,32.56055f);
 				else
-					pPlayer->TeleportTo(-276.7370f,2242.7578f,129.6658f);
+					pPlayer->TeleportTo(1500.0f,-887.0979f,32.56055f);
 			}
 
 			// Stream the world in around the camera target, now and every 500ms
 			if (now - dwLastRefresh > 500) {
 				dwLastRefresh = now;
-				pGame->RefreshStreamingAt(-476.5340f,2548.5710f);
-				pGame->RefreshStreamingAt(-276.7370f,2242.7578f);
+				pGame->RefreshStreamingAt(1406.65f,-795.7716f);
+				pGame->RefreshStreamingAt(1497.803f,-887.0979f);
 			}
 
-			// libsamp's pre-connect panorama: camera above the desert looking
-			// down at the local ped, so the world is actually visible instead
-			// of a sky-only shot at the Los Santos coast.
-			pCamera->SetPosition(-476.5340f,2548.5710f,178.1568f,0.0f,0.0f,0.0f);
-			pCamera->LookAtPoint(-276.7370f,2242.7578f,129.6658f,2);
+			pCamera->SetPosition(1497.803f,-887.0979f,62.56055f,0.0f,0.0f,0.0f);
+			pCamera->LookAtPoint(1406.65f,-795.7716f,82.2771f,2);
 			pGame->DisplayHud(FALSE);
-
-			// The vanilla intro keeps trying to draw its big location caption
-			// and widescreen letterbox over the panorama. Clear the message
-			// stack (big prints use their own per-style slots) and the cutscene
-			// widescreen flag every frame.
-			*(PBYTE)0xB6F065 = 0;
-			((void (__cdecl *)(char))0x69EE00)(0);
-			for (int iStyle = 0; iStyle < 8; iStyle++)
-				((void (__cdecl *)(unsigned short))0x69ED80)((unsigned short)iStyle);
 		}
 	}
 
@@ -469,6 +457,13 @@ void CNetGame::UpdateNetwork()
 		case ID_UNOCCUPIED_SYNC:
 			Packet_UnoccupiedSync(pkt);
 			break;
+		/*case ID_RANDOM_NUMBER:
+			RakNet::BitStream bsRandomNum((PCHAR)pkt->data, pkt->length, false);
+			BYTE bytePacketID;
+			bsRandomNum.Read(bytePacketID);
+			bsRandomNum.Read(iSyncedRandomNumber);
+			//pChatWindow->AddDebugMessage("New rand=%d\n",iSyncedRandomNumber);
+			break;*/
 		}
 
 		m_pRakClient->DeallocatePacket(pkt);		
