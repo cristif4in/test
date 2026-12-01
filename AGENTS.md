@@ -33,6 +33,9 @@ msbuild client/client.vcxproj /p:Configuration=Release /p:Platform=Win32
 
 Notes:
 
+- `samp.dll` MUST NOT be larger than **1,204,224 bytes**. This is a hard
+  limit; not a single byte over is acceptable. Current builds are below 1 MB,
+  but check the artifact size whenever you add code or data.
 - Win32/Release only. The client uses 32-bit inline assembly and fixed GTA: SA
   addresses, so x64 and non-MSVC toolchains cannot build it.
 - The project's `PostBuildEvent` copies the DLL into a hardcoded GTA folder.
