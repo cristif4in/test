@@ -48,6 +48,7 @@ typedef struct _GAME_SETTINGS {
 #include "d3d9/include/d3dx9core.h"
 #include "d3d9/common/dxstdafx.h"
 #include "game/game.h"
+#include "game/modelids.h"
 
 
 #include "raknet/PacketEnumerations.h"

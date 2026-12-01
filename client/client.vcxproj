@@ -195,6 +195,7 @@
     <ClCompile Include="game\hooks.cpp" />
     <ClCompile Include="game\keystuff.cpp" />
     <ClCompile Include="game\menu.cpp" />
+    <ClCompile Include="game\modelids.cpp" />
     <ClCompile Include="game\object.cpp" />
     <ClCompile Include="game\patches.cpp" />
     <ClCompile Include="game\playerped.cpp" />
@@ -343,6 +344,7 @@
     <ClInclude Include="game\game.h" />
     <ClInclude Include="game\keystuff.h" />
     <ClInclude Include="game\menu.h" />
+    <ClInclude Include="game\modelids.h" />
     <ClInclude Include="game\object.h" />
     <ClInclude Include="game\playerped.h" />
     <ClInclude Include="game\scripting.h" />

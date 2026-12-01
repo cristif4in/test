@@ -54,6 +54,9 @@
     <ClCompile Include="game\menu.cpp">
       <Filter>game</Filter>
     </ClCompile>
+    <ClCompile Include="game\modelids.cpp">
+      <Filter>game</Filter>
+    </ClCompile>
     <ClCompile Include="game\object.cpp">
       <Filter>game</Filter>
     </ClCompile>
@@ -326,6 +329,9 @@
       <Filter>game</Filter>
     </ClInclude>
     <ClInclude Include="game\menu.h">
+      <Filter>game</Filter>
+    </ClInclude>
+    <ClInclude Include="game\modelids.h">
       <Filter>game</Filter>
     </ClInclude>
     <ClInclude Include="game\object.h">
