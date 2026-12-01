@@ -74,6 +74,7 @@ DWORD dwSetStateParam=0;
 char dbgstr[256];
 
 void SwitchWindowedMode();
+extern void ApplyHighestResolution();
 
 // backwards
 //----------------------------------------------------
@@ -175,6 +176,7 @@ void LaunchMonitor(PVOID v)
 		if(*(PDWORD)ADDR_ENTRY == 7) {
 			if(tSettings.bPlayOnline) {
 				LOG_INFO("Starting game (online mode)");
+				ApplyHighestResolution();
 				pGame->StartGame();
 				break;
 			} else if(tSettings.bDebug) {
