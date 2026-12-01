@@ -27,6 +27,10 @@ struct SCRIPT_COMMAND		//	Params
 void InitScripting();
 int ScriptCommand(const SCRIPT_COMMAND* pScriptCommand, ...);	// The main scripting function. See notes.
 
+// Suppresses GTA's own script processing so the single-player intro mission
+// cannot run during pre-connect. Our ScriptCommand calls still execute.
+void Scripts_Suppress(BOOL bSuppress);
+
 /*	Below are some opcodes i've defined, but it's still missing
 	about 95% of them ;) See http://sa-db.webtools4you.net/		*/
 const SCRIPT_COMMAND create_arrow_above_actor			= { 0x0187, "iv" };
