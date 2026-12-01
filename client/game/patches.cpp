@@ -187,13 +187,6 @@ void ApplyInGamePatches()
 	UnFuck(0x6884C4,6);
 	memset((PVOID)0x6884C4,0x90,6);
 
-	/* clouds RenderEffects (needs checking)
-	UnFuck(0x53E1AF,10);
-	memset((PVOID)0x53E1AF,0x90,10);
-
-	// 53E121 (15) low level cloud (needs checking)
-	UnFuck(0x53E121,15);
-	memset((PVOID)0x53E121,0x90,15);*/
 
 	// Unknown from CGame::Process causes "country" crash (testing)
 	// Update: Country crash is from procedural geometry like plants etc.
@@ -252,14 +245,7 @@ void ApplyInGamePatches()
 	// Anti-pause 
 	UnFuck(0x561AF0,7);
 	memset((PVOID)0x561AF0,0x90,7);
-	/* A likely solution for the 0x crash
-	UnFuck(0x411458,2);
-	*(BYTE*)0x411458 = 0xF4;
-	*(BYTE*)0x411459 = 0x01;*/
 
-	/* Some main collision thing nulled
-	UnFuck(0x616650,1);
-	*(BYTE *)0x616650 = 0xC3;*/
 
 	// Unknown from CPlayerPed::ProcessControl causes crash
 	UnFuck(0x609C08,39);
@@ -378,9 +364,6 @@ void ApplyInGamePatches()
 	// For the input disabling in CGame.
 	UnFuck(0x541DF5,5);
 
-	/* Ret at CCamera::ClearPlayerWeaponMode
-	UnFuck(0x50AB10,2);
-	*(PBYTE)0x50AB10 = 0xC3;*/
 	UnFuck(0x609CB4,5);
 	memset((PVOID)0x609CB4,0x90,5);
 
@@ -408,27 +391,7 @@ void ApplyInGamePatches()
 	memset((PVOID)0x6F86B6,0x90,5);
 
 	// TEMP VEHICLE AUDIO PATCHES -------------------
-	/* Audio_SwitchRadioOff (nulled)
-	UnFuck(0x4F5BA0,1);
-	*(BYTE *)0x4F5BA0 = 0xC3;
-	// Audio_SetRadioStation (nulled)
-	UnFuck(0x4FD0B0,1);
-	*(BYTE *)0x4FD0B0 = 0xC3;
-	// Audio_SwitchRadioOn (whole proc nulled)
-    UnFuck(0x4F5B20,1);
-	*(BYTE *)0x4F5B20 = 0xC3;*/
 
-	/* Nulling all locations that set AudioPed
-	UnFuck(0x4FBAD6,6);
-	memset((PVOID)0x4FBAD6,0x90,6);
-	UnFuck(0x4FCF8F,6);
-	memset((PVOID)0x4FCF8F,0x90,6);
-	UnFuck(0x4FCFBF,6);
-	memset((PVOID)0x4FCFBF,0x90,6);
-	UnFuck(0x4FCFF5,6);
-	memset((PVOID)0x4FCFF5,0x90,6);
-	UnFuck(0x4F5716,6);
-	memset((PVOID)0x4F5716,0x90,6);*/
 
 	//-----------------------------------------------
 	

@@ -382,12 +382,6 @@ void GameDebugDrawActorInfo()
 
 		GameDebugDrawNextLine(line_buffer,D3DCOLOR_ARGB(150,255,255,255));
 
-		/*
-		sprintf(line_buffer,"Crouch: 0x%X Fighting: 0x%X PedTask: 0x%X",
-			actor->Tasks->pdwCrouching,
-			actor->Tasks->pdwFighting,
-			actor->Tasks->pdwPed);
-		GameDebugDrawNextLine(line_buffer,D3DCOLOR_ARGB(150,255,255,255));*/
 
 		DWORD dwPlayerInfo = actor->dwPlayerInfoOffset;
 		float fAimZ;
@@ -828,54 +822,6 @@ BOOL bOffFrame=FALSE;
 
 void GameDoVehicleSyncTest()
 {
-	/*
-	if(!sync_inited) {
-
-		pv[0] = pNetGame->GetVehiclePool()->GetAt(1);
-		pv[1] = pNetGame->GetVehiclePool()->GetAt(2);
-		pActor = pGame->NewPlayer(3,190,1655.105f,-1044.467f,23.61058f,0.0f);
-
-		pActor->PutDirectlyInVehicle(pv[1]->m_dwGTAId);
-		pGame->FindPlayerPed()->PutDirectlyInVehicle(pv[0]->m_dwGTAId);
-
-		//ScriptCommand(&create_actor,24,0,1655.105f,-1044.467f,23.61058f,&iActor);
-		//ScriptCommand(&put_actor_in_car,iActor,pv[1]->m_dwGTAId);
-		sync_inited++;
-		return;
-	}
-
-	if(bDebugUpdate) {
-
-		MATRIX4X4 matV;
-
-		pv[1]->GetMatrix(&matV);
-
-		matV.right.X = DebugSync.vecRoll.X;
-		matV.right.Y = DebugSync.vecRoll.Y;
-		matV.right.Z = DebugSync.vecRoll.Z;
-		matV.up.X = DebugSync.vecDirection.X;
-		matV.up.Y = DebugSync.vecDirection.Y;
-		matV.up.Z = DebugSync.vecDirection.Z;
-		matV.pos.X = DebugSync.vecPos.X;
-		matV.pos.Y = DebugSync.vecPos.Y;
-		matV.pos.Z = DebugSync.vecPos.Z;
-
-		matV.pos.X -= 5.0f;
-		matV.pos.Y -= 5.0f;
-
-		pv[1]->m_pVehicle->byteFlags = pv[0]->m_pVehicle->byteFlags;
-
-		pv[1]->SetMatrixAndSpeedForUpdate(matV,DebugSync.vecMoveSpeed);
-		pActor->SetKeys(DebugSync.wKeys,DebugSync.lrAnalog,DebugSync.udAnalog);
-
-		bDebugUpdate = FALSE;
-	}
-
-	/*
-	pv[1]->m_pVehicle->steer_angle1=pv[0]->m_pVehicle->steer_angle1;
-	pv[1]->m_pVehicle->accelerator_pedal=pv[0]->m_pVehicle->accelerator_pedal;
-	pv[1]->m_pVehicle->brake_pedal=pv[0]->m_pVehicle->brake_pedal;
-	pv[1]->m_pVehicle->flags=pv[0]->m_pVehicle->flags;*/
 
 }
 

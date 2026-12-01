@@ -462,141 +462,6 @@ NUDE AllVehicles_ProcessControl_WaterTurret_Hook()
 }
 
 //-----------------------------------------------------------
-// These functions process the vehicle audio for all
-// vehicles since the R* proc is not condusive to what
-// we want.
-/*
-void StopVehicleEngineAudio(DWORD dwAudioEnt)
-{
-    _asm mov ecx, dwAudioEnt
-	_asm mov edx, 0x4FCF40
-	_asm call edx
-    _asm mov ecx, dwAudioEnt
-	_asm mov [ecx+165], 0
-}
-
-//-----------------------------------------------------------
-//  Saving this incase I want to reset the vehicle audio banks.
-	*(PBYTE)0x4F5762 = Bank;
-	*(PBYTE)0x4F577E = Bank;
-	*(PBYTE)0x4F57CC = Bank;
-	*(PBYTE)0x4F57EA = Bank;
-	*(PBYTE)0x4F585A = Bank;
-	*(PBYTE)0x4F5876 = Bank;
-	*(PBYTE)0x4F58AE = Bank;
-	*(PBYTE)0x4F58CC = Bank;
-	*(PBYTE)0x4F58F3 = Bank;
-	*(PBYTE)0x4F590F = Bank;
-	*(PBYTE)0x4F5981 = Bank;
-	*(PBYTE)0x4F5992 = Bank;
-	*(PBYTE)0x4F59A4 = Bank;
-	*(PBYTE)0x4F59B9 = Bank;
-	*(PBYTE)0x4F5A31 = Bank;
-	*(PBYTE)0x4F5A4D = Bank;
-	*(PBYTE)0x4F5A9A = Bank;
-	*(PBYTE)0x4F5AB4 = Bank; */
-
-//-----------------------------------------------------------
-/*
-void StartVehicleEngineAudio(DWORD dwAudioEnt)
-{
-	_asm mov ecx, dwAudioEnt
-	_asm mov edx, 0x4F5700
-	_asm call edx
-  	_asm mov ecx, dwAudioEnt
-	_asm mov [ecx+165], 1
-}
-
-//-----------------------------------------------------------
-
-void ProcessVehicleEngineAudio(DWORD dwAudioEnt, VEHICLE_TYPE * pVehicle)
-{
-	_asm push pVehicle
-    _asm mov ecx, dwAudioEnt
-	_asm mov edx, 0x501E10
-	_asm call edx
-}
-
-//-----------------------------------------------------------
-
-void VehicleAudioProcessor(VEHICLE_TYPE *pVehicle)
-{
-	DWORD dwAudioEnt=0;
-	DWORD dwAudioEnt2=0;
-	DWORD dwLocalPlayerVeh=0;
-	BYTE byteAudioActive=0;
-	BYTE byteProcessPlayerAudio=0;
-	BYTE byteAccelStateAudio=0;
-	PED_TYPE *pPlayerPed = GamePool_FindPlayerPed();
-	
-	DWORD dwRealVehiclePtr=(DWORD)pVehicle;
-	DWORD dwListedVehiclePtr=0;
-
-	BYTE bLocalPlayerDriving = IN_VEHICLE(pPlayerPed) && pPlayerPed->pVehicle &&
-		  ((VEHICLE_TYPE *)pPlayerPed->pVehicle)->pDriver == pPlayerPed;
-
-	_asm mov esi, pVehicle
-    _asm lea ecx, [esi+312]
-	_asm mov dwAudioEnt, ecx
-	_asm mov eax, [ecx+4]
-	_asm mov dwListedVehiclePtr, eax
-
-	if(!dwAudioEnt) return;
-
-	_asm mov ecx, dwAudioEnt
-	_asm mov bl, [ecx+164]
-	_asm mov byteAudioActive, bl
-	_asm mov bl, [ecx+165]
-	_asm mov byteProcessPlayerAudio, bl
-	_asm mov bl, [ecx+169]
-	_asm mov byteAccelStateAudio, bl
-
-	if(!byteAudioActive) return;
-
-	// Handle engine needs turning off
-	if((!pVehicle->pDriver || !IN_VEHICLE(pVehicle->pDriver))
-		&& byteProcessPlayerAudio) {
-		StopVehicleEngineAudio(dwAudioEnt);
-		pChatWindow->AddDebugMessage("StoppingAudio");
-	}
-
-	// Handle engine needs turning on
-	if( pVehicle->pDriver && 
-		IN_VEHICLE(pVehicle->pDriver) &&
-		!byteProcessPlayerAudio) {
-
-		if(pVehicle->pDriver == pPlayerPed) {
-			StartVehicleEngineAudio(dwAudioEnt);
-		} else {
-			if(bLocalPlayerDriving) {
-				// Save an restore local player vehicle params
-				dwAudioEnt2 = (DWORD)(pPlayerPed->pVehicle)+312;
-                memcpy(&pbyteStorePlayerVehicleParams[0],(BYTE *)(pPlayerPed->pVehicle)+312,512);
-      			StartVehicleEngineAudio(dwAudioEnt);
-		                
-				byteResetLocalVehicleAudio = 1;
-				dwStartTime = GetTickCount();
-				dwAudioEntToReset = dwAudioEnt2;
-				pVehicleToReset = (VEHICLE_TYPE *)pPlayerPed->pVehicle;
-				_asm mov esi, dwAudioEnt2
-				_asm mov al, [esi+170]
-				_asm mov byteSavedGearNumber, al
-
-				//ProcessVehicleEngineAudio(dwAudioEnt2,pVehicleToReset);
-				//StartVehicleEngineAudio(dwAudioEnt2);
-
-				pChatWindow->AddDebugMessage("StartedRemoteAudioWithRestore");
-                return;
-			} else {
-				StartVehicleEngineAudio(dwAudioEnt);
-			}
-		}	
-	}
-
-	ProcessVehicleEngineAudio(dwAudioEnt,_pVehicle);
-}
-*/
-//-----------------------------------------------------------
 
 BYTE bytePatchRadioForPlayer[5] = { 0xE8,0x9F,0x37,0xFF,0xFF };
 
@@ -717,12 +582,6 @@ BOOL NotifyEnterVehicle()
 		if(pVehicleClass->m_bDoorsLocked) return FALSE;
 		if(pVehicleClass->m_pVehicle->entity.nModelIndex == TRAIN_PASSENGER) return FALSE;
 
-		/*
-		if(pVehicleClass->m_pVehicle->entity.nModelIndex == TRAIN_PASSENGER_LOCO)
-		{
-			ScriptCommand(&put_actor_in_car,GamePool_Ped_GetIndex(GamePool_FindPlayerPed()),GamePool_Vehicle_GetIndex(_pVehicle));
-            return FALSE;
-		}*/
 
 		// if there's a ped driver, prevent entry
 		if( pVehicleClass->m_pVehicle->pDriver &&
@@ -981,22 +840,6 @@ borked:
 	_asm  jmp edx
 }
 
-/*
-// Not really required anymore
-NUDE Tank_Call_To_IsPlayer()
-{
-	_asm mov dwCurPlayerActor, ecx // store the passed actor
-
-	if (pGame->FindPlayerPed()->m_pEntity != (ENTITY_TYPE*)dwCurPlayerActor) // If its not our tank, then why let it move?!?!
-	{
-		_asm xor al, al
-		_asm retn
-	} else {
-		_asm mov al, 1
-		_asm retn
-	}
-}
-*/
 
 BOOL _stdcall IsLocalPlayerFiring() {
 	if (pNetGame) {
@@ -1358,11 +1201,6 @@ NUDE Rand_Hook()
 	_asm mov eax, [esp+0]
 	_asm mov dwRandCaller, eax
 
-	/*
-	if(dwRandCaller > 0x73FB10 && dwRandCaller < 0x74132E) {
-		_asm mov eax, iSyncedRandomNumber
-		_asm ret
-	}*/
 		
 	rand();
 	_asm ret
@@ -1403,12 +1241,6 @@ NUDE VehicleModel_SetEnvironmentMapHook()
 	UnFuck(0x6D64F0,1);
 	*(PBYTE)0x6D64F0 = 0xC3;
 
-	/*
-	_asm push dwMat
-	_asm mov edx, 0x812140	// _RpMatFXMaterialGetEffects
-	_asm call edx
-	_asm pop edx
-	_asm mov dwMatEffects, eax*/
 
 	_asm push 0
 	_asm push dwMat
@@ -1486,9 +1318,6 @@ void InstallGameAndGraphicsLoopHooks()
 	InstallMethodHook(0x86C248,(DWORD)CPed_Render_Hook);
 	InstallMethodHook(0x86C3A0,(DWORD)CPed_Render_Hook);
 
-	/*
-	InstallHook(0x5EFFE0,(DWORD)CPed_Say_Hook,
-		0x5EFFD8,PedSay_HookJmpCode,sizeof(PedSay_HookJmpCode));*/
 }
 
 //-----------------------------------------------------------
@@ -1503,14 +1332,6 @@ void GameInstallHooks()
 	
 	InstallGameAndGraphicsLoopHooks();
 
-	/* Hook rand()
-	if(iGtaVersion == GTASA_VERSION_USA10) {
-		InstallHook(0x821B1E,(DWORD)Rand_Hook,0x5EAB77,Rand_HookJmpCode,sizeof(Rand_HookJmpCode));
-		OutputDebugString("GTASA US 1.0 rand() hook");
-	} else {
-		InstallHook(0x821B5E,(DWORD)Rand_Hook,0x5EAB77,Rand_HookJmpCode,sizeof(Rand_HookJmpCode));
-		OutputDebugString("GTASA EU 1.0 rand() hook");
-	}*/
 
 	//InstallMethodHook(0x86D190,(DWORD)CPlayerPed_ProcessControl_Hook);
 	InstallMethodHook(0x86D744,(DWORD)TaskUseGun_Hook);
@@ -1552,9 +1373,6 @@ void GameInstallHooks()
 	InstallHook(0x63B8C0,(DWORD)TaskExitVehicle,
 		0x63B8BA,TaskExitVehicle_HookJmpCode,sizeof(TaskExitVehicle_HookJmpCode));
 
-	/*
-	InstallHook(0x421440,(DWORD)AddVehicleHook,
-		0x421433,AddVehicleHook_HookJmpCode,sizeof(AddVehicleHook_HookJmpCode));*/
 
 	InstallHook(0x438576,(DWORD)CheatProcessorHook,
 		0x4385AA,CheatProcessHook_JmpCode,sizeof(CheatProcessHook_JmpCode));

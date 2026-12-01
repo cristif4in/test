@@ -657,14 +657,6 @@ void CLocalPlayer::UpdateSurfing()
 			m_pPlayerPed->GetMatrix(&matPlayer);
 
 			//_Multiply3x3(&vecVehiclePlane,Contact->entity.mat,&vecVehiclePlane);
-			/* if(m_bSurfingMode == TRUE && (lr || ud)) {
-				// allow them to update their surfing offsets while
-				// analog keys/stick is non-0
-				m_vecLockedSurfingOffsets.X = matPlayer.pos.X - (matVehicle.pos.X + vecVehiclePlane.X);
-				m_vecLockedSurfingOffsets.Y = matPlayer.pos.Y - (matVehicle.pos.Y + vecVehiclePlane.Y);
-				m_vecLockedSurfingOffsets.Z = matPlayer.pos.Z - (matVehicle.pos.Z + vecVehiclePlane.Z);
-				return;
-			}*/
 
 			m_bSurfingMode = TRUE;
 			m_SurfingID = vehID;

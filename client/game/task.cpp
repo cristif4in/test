@@ -163,63 +163,6 @@ void CTask::ApplyToPed(CPlayerPed *pPed)
 	*pbyteCurrentPlayer = 0;
 
 
-	/*
-	(aru) Disabling this messy thing... The one above works just fine for now.
-
-	// Call a default applier here, but can be overloaded for special tasks
-	PED_TYPE *pPedType = pPed->m_pPed;
-	PED_TASKS_TYPE *pPedTasksType = pPedType->Tasks;
-	BYTE *pTaskType = m_pTaskType;
-	
-	BYTE TaskAppBlock[24];
-
-	DWORD dwSomeSpecialArg = 0;
-
-	__asm
-	{
-		push ecx;
-		push edi;
-
-		push 0;
-		push pTaskType;
-		push 3;
-		lea ecx, TaskAppBlock;
-		mov eax, 0x4B0A00;
-		call eax;			// Initializes the TaskAppBlock
-
-		lea eax, TaskAppBlock;
-		push eax;
-		mov eax, pPedTasksType;
-		lea ecx, [eax+0x68];
-		mov eax, 0x4AB420;
-		call eax;			// Does something with CPedIntelligence+0x68
-
-		mov edi, eax;
-		test edi, edi;
-		jz skipExtended;	// Skip out of the extended stuff
-
-		mov eax, 0x608540;	// This gets something and returns it in eax (3)
-		call eax;
-
-		mov ecx, dwSomeSpecialArg;
-		push edi;
-		push ecx;
-		lea ecx, [eax+eax*4];
-		push pPedType;
-		lea ecx, ds:0xC0B1E8[ecx*4];
-		mov eax, 0x608390;
-		call eax;			// No idea what this does. (10)
-
-skipExtended:
-
-		lea ecx, TaskAppBlock;
-		mov eax, 0x4B0A50;
-		call eax;			// No idea what this does either (11)
-
-		pop edi;
-		pop ecx;
-	}
-	*/
 
 }
 

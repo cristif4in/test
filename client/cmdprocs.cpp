@@ -348,9 +348,6 @@ void cmdCreateVehicle(PCHAR szCmd)
 
 			pTestVehicle->Add();
 			
-			/*DWORD dwRet;
-			ScriptCommand(&get_active_interior,&dwRet);
-			if ((int)dwRet != 0) pTestVehicle->LinkToInterior((int)dwRet);*/
 
 			return;
 		}
@@ -1066,23 +1063,6 @@ void DriveByTest(PCHAR szCmd)
 
 	pGame->FindPlayerPed()->GiveWeapon(31,200);
 
-	/*
-	pRemote[0]->GetPlayerPed()->PutDirectlyInVehicle(iVehicleID,0);
-	pRemote[1]->GetPlayerPed()->PutDirectlyInVehicle(iVehicleID,1);
-	pRemote[2]->GetPlayerPed()->PutDirectlyInVehicle(iVehicleID,2);
-	//pRemote[3]->GetPlayerPed()->PutDirectlyInVehicle(iVehicleID,3);
-
-	//pRemote[0]->GetPlayerPed()->SetCameraMode(55);
-	pRemote[1]->GetPlayerPed()->SetCameraMode(55);
-	pRemote[2]->GetPlayerPed()->SetCameraMode(55);
-	pRemote[3]->GetPlayerPed()->SetCameraMode(55);
-
-	pRemote[1]->GetPlayerPed()->StartPassengerDriveByMode();
-	pRemote[2]->GetPlayerPed()->StartPassengerDriveByMode();
-	pRemote[3]->GetPlayerPed()->StartPassengerDriveByMode();
-
-	pGame->FindPlayerPed()->GiveWeapon(28,200);
-	pGame->FindPlayerPed()->PutDirectlyInVehicle(iVehicleID,3);*/
 }
 
 //-----------------------------------------------------
@@ -1188,21 +1168,6 @@ void cmdSit(PCHAR szCmd)
 {
 	ScriptCommand(&actor_task_sit,pGame->FindPlayerPed()->m_dwGTAId,-1);
 
-	/*ApplyCommandTask( "TaskSitInChair",ent1,ent2(0),
-	// (unk),-1,(unk),0x3E800000,500,3,0 );
-	
-	CTask *pTaskSitInChair = new CTask(52);
-	DWORD taskPtr = (DWORD)pTaskSitInChair->m_pTaskType;
-	DWORD p = (DWORD)pGame->FindPlayerPed()->m_pPed->Tasks;
-
-	//_asm push 0
-	//_asm push 0
-	_asm push p
-	_asm mov ecx, taskPtr
-	_asm mov edx, 0x6753E0
-	_asm call edx
-
-	pTaskSitInChair->ApplyToPed(pGame->FindPlayerPed());*/
 	
 }
 
@@ -1488,12 +1453,6 @@ void SetupCommands()
 	pCmdWindow->AddCmdProc("discon",cmdDiscon);
 	pCmdWindow->AddCmdProc("dl", cmdDebugLabels);
 
-	/*
-	pCmdWindow->AddCmdProc("handsup",cmdHandsUp);
-	pCmdWindow->AddCmdProc("cigar",cmdCigar);
-	pCmdWindow->AddCmdProc("kill", cmdKill);
-	pCmdWindow->AddCmdProc("cellin",cmdCellIn);
-	pCmdWindow->AddCmdProc("cellout",cmdCellOut);*/
 
 	// DEBUG COMMANDS
 #ifdef _DEBUG

@@ -202,65 +202,6 @@ void CVehicle::Remove()
 }
 
 //-----------------------------------------------------------
-/*
-void CVehicle::ResetAudio()
-{
-	if(m_pVehicle) {
-		DWORD dwVeh = (DWORD)m_pVehicle;
-		_asm mov esi, dwVeh
-		_asm lea ecx, [esi+312]
-		_asm mov [ecx+165],0
-	}
-}
-void CVehicle::ProcessEngineAudio(BYTE byteDriverID)
-{
-	DWORD dwVehicle = (DWORD)m_pVehicle;
-
-	if(!m_pVehicle || !m_pVehicle->pDriver) return;
-	BYTE byteCurPlayer = FindPlayerNumFromPedPtr((DWORD)m_pVehicle->pDriver);
-
-	if(byteCurPlayer != 0) {
-		// We need to context switch
-		GameStoreLocalPlayerKeys(); // save local player keys
-		GameSetRemotePlayerKeys(byteCurPlayer); // set remote player keys.
-		*pbvCurrentPlayer = byteCurPlayer; // set internal ID to this remote player
-	}
-
-	if(m_pVehicle && IsAdded()) {
-
-		_asm mov esi, dwVehicle
-		_asm lea ecx, [esi+312]
-		_asm mov bl, [ecx+165]
-		_asm cmp bl, 0
-		_asm jne engine_started
-
-        _asm mov edx, 0x4F5700
-		_asm call edx
-		_asm mov esi, dwVehicle
-		_asm lea ecx, [esi+312]
-		_asm mov [ecx+165], 1
-		_asm jmp bye_bye
-		
-engine_started:
-
-		*(DWORD *)0xB6B990 = (DWORD)m_pVehicle->pDriver;
-		_asm mov esi, dwVehicle
-		_asm lea ecx, [esi+312]
-		_asm push esi
-		_asm mov edx, 0x501E10
-		_asm call edx
-
-
-bye_bye:
-		_asm nop
-
-	}
-
-	if(byteCurPlayer != 0) {
-		GameSetLocalPlayerKeys();
-		*pbvCurrentPlayer = 0;
-	}
-}*/
 
 //-----------------------------------------------------------
 

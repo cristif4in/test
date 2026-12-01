@@ -39,11 +39,6 @@ void ServerJoin(RPCParameters *rpcParams)
 	// Add this client to the player pool.
 	pPlayerPool->New(playerId, szPlayerName);
 
-	/*
-	switch (bytePlayerState) {
-		case PLAYER_STATE_SPECTATING:
-			pPlayerPool->GetAt(playerId)->SetState(PLAYER_STATE_SPECTATING);
-	}*/
 }
 
 //----------------------------------------------------

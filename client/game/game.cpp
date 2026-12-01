@@ -464,9 +464,6 @@ void CGame::MakeRaceCheckpoint()
 				m_vecRaceCheckpointPos.X, m_vecRaceCheckpointPos.Y, m_vecRaceCheckpointPos.Z,
 				m_vecRaceCheckpointNext.X, m_vecRaceCheckpointNext.Y, m_vecRaceCheckpointNext.Z,
 				m_fRaceCheckpointSize, &m_dwRaceCheckpointHandle);
-	/*pChatWindow->AddDebugMessage("Created checkpoint '%X' at %f %f %f",
-			m_dwRaceCheckpointHandle, m_vecRaceCheckpointPos.X, m_vecRaceCheckpointPos.Y, m_vecRaceCheckpointPos.Z);
-	pChatWindow->AddDebugMessage("Type: %d Size: %f", m_byteRaceType, m_fRaceCheckpointSize);*/
 	m_bRaceCheckpointsEnabled = true;
 }
 
@@ -919,13 +916,6 @@ void CGame::SetRequiredVehicleModels(BYTE *ModelCounts)
 		} // for inner
 	} // for outer
 
-	/* print off the indexes and their counts
-	x=0; char tmpdbg[256];
-	while(x!=212) {
-		sprintf(tmpdbg,"VehicleModelIndex(%d,%u)\n",ModelListSorted[x],ModelCounts[x]);
-		OutputDebugString(tmpdbg);
-		x++;
-	}*/
 
 	// Keep the first 100 vehicles loaded
 	x=0; while(x!=100) {

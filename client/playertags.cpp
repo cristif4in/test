@@ -163,13 +163,6 @@ void CPlayerTags::DeleteDeviceObjects()
 		m_pVB = NULL;
 	}
 
-	/*
-	if (m_pTexture)
-	{
-		m_pTexture->Release();
-		m_pTexture = NULL;
-	}
-	*/
 
 	if (m_pOldStates)
 	{

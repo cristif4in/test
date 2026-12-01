@@ -114,36 +114,10 @@ void __stdcall RenderPlayerTags()
 									Player->GetDistanceFromLocalPlayer());
 
 								// Tags
-/*								TAG_INFO *pTagInfo = pPlayerPool->GetPlayerTag(x);
-								if (pTagInfo && pTagInfo->bActive) {
-									pChatWindow->AddDebugMessage("Drawing player %i's tag.", x);
-									PlayerPos.z += 1.5f;
-									pNewPlayerTags->Draw(&PlayerPos,pTagInfo->szTag,pTagInfo->dwColor,-1,0,Player->GetDistanceFromLocalPlayer());
-								}*/
 
 							}
 
 							// Yeah, it's dirty.. but so is dry-humping a bunch
-							/* of naked polygons.
-							_asm mov dwSavedEBP, ebp
-							_asm pushad
-							_asm push 0
-							_asm push 0
-							_asm push 0
-							_asm push 0
-							_asm push 0
-							_asm push 0
-							_asm push 0
-							_asm push 1
-							_asm push pHitEntity
-							_asm push offset vecColPoint
-							_asm push offset vecRemotePlayer
-							_asm push offset vecCam
-							_asm mov ecx, 0x56BA00
-							_asm call ecx
-							_asm add esp, 48
-							_asm popad
-							_asm mov ebp, dwSavedEBP*/
 
 					}						
 				}
@@ -152,18 +126,6 @@ void __stdcall RenderPlayerTags()
 
 		pNewPlayerTags->End();
 
-		/*
-		#ifdef _DEBUG
-		CLocalPlayer* pLocalPlayer = pPlayerPool->GetLocalPlayer();
-		CPlayerPed* pLocalPlayerPed = pLocalPlayer->GetPlayerPed();
-		MATRIX4X4 matLocPlayer;
-		pLocalPlayerPed->GetMatrix(&matLocPlayer);
-		D3DXVECTOR3 LocPlayerPos;
-		LocPlayerPos.x = matLocPlayer.pos.X;
-		LocPlayerPos.y = matLocPlayer.pos.Y;
-		LocPlayerPos.z = matLocPlayer.pos.Z;
-		pNewPlayerTags->Draw(&LocPlayerPos, pPlayerPool->GetLocalPlayerName(), pLocalPlayer->GetPlayerColorAsARGB(), 100.0f, 75.0f, 0.0f);
-		#endif*/	
 
 	} // if(pNetGame->m_byteShowPlayerTags)
 }
@@ -189,15 +151,6 @@ void __stdcall RenderActorTags()
 					CActorPed* pActorPed = pActor->GetAtPed();
 					if(pActorPed && pActorPed->GetDistanceFromLocalPlayerPed() <= pNetGame->m_fNameTagDrawDistance)
 					{	
-						/* if( pActorPed->GetState() == PLAYER_STATE_DRIVER &&
-							Player->m_pCurrentVehicle && 
-							Player->m_pCurrentVehicle->IsRCVehicle() ) {
-								// Use the vehicle pos for RC vehicles
-								Player->m_pCurrentVehicle->GetMatrix(&matPlayer);
-							} else {
-								if(!PlayerPed->IsAdded()) continue;
-								PlayerPed->GetMatrix(&matPlayer);
-							}	*/
 
 						pActorPed->GetMatrix( &matPlayer );
 
@@ -315,11 +268,6 @@ HRESULT __stdcall Hooked_Present(IDirect3DDevice9 *pDevice, CONST RECT* pSourceR
 			CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
 			CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 
-			/*
-			if (GetAsyncKeyState(VK_F10)&1)
-			{
-				pNewPlayerTags->m_DrawPlayerIDs = !pNewPlayerTags->m_DrawPlayerIDs;
-			}*/
 
 			RenderPlayerTags();
 			RenderActorTags();
@@ -360,31 +308,6 @@ HRESULT __stdcall Hooked_Present(IDirect3DDevice9 *pDevice, CONST RECT* pSourceR
 					}
 				}
 
-				/*
-				for (BYTE x=0; x < MAX_PLAYERS; x++)
-				{
-					if (pPlayerPool->GetSlotState(x) == TRUE)
-					{
-						CPlayerPed*	PlayerPed = pPlayerPool->GetAt(x)->GetPlayerPed();
-						if (PlayerPed && PlayerPed->GetDistanceFromLocalPlayerPed() <= 80.0f)
-						{
-							MATRIX4X4 matPlayer;
-							PlayerPed->GetMatrix(&matPlayer);
-							D3DXVECTOR3 vPlayerPos;
-							vPlayerPos.x = matPlayer.pos.X;
-							vPlayerPos.y = matPlayer.pos.Y;
-							vPlayerPos.z = matPlayer.pos.Z+0.5f;
-							char label[255];
-							sprintf(label, "Offset: %X\nPlayer [id: %d]\nHealth: %.1f\n Distance: %.2fm\nAction: %d",
-								PlayerPed->m_pEntity,
-								x,
-								PlayerPed->GetHealth(),
-								PlayerPed->GetDistanceFromLocalPlayerPed(),
-								PlayerPed->GetActionTrigger());
-							pLabel->Draw(&vPlayerPos, label, 0xFF358BD4);
-						}
-					}
-				}*/
 			}	
 		}
 

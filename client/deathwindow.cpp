@@ -221,12 +221,6 @@ void CDeathWindow::RenderText(CHAR *sz,RECT rect,DWORD dwColor,DWORD dwParams)
 
 void CDeathWindow::RenderWeaponSprite(CHAR *WeaponChar,RECT rect,DWORD dwColor)
 {
-	/*
-	rect.top += 1;
-	rect.left -= 1;
-	m_pWeaponFont->DrawText(m_pSprite,"G",-1,&rect,DT_NOCLIP|DT_LEFT,dwBackColor);
-	rect.top -= 1;
-	rect.left += 1;*/
 
 	m_pWeaponFont->DrawText(m_pSprite,WeaponChar,-1,&rect,DT_NOCLIP|DT_LEFT,dwColor);	
 }

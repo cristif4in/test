@@ -65,10 +65,6 @@ BOOL CActorPool::Spawn(ACTORID ActorID)
 		Delete(ActorID);
 	}
 
-	/*m_pActors[ActorID] = pGame->NewActor(
-		m_SpawnInfo[ActorID].iSkin,m_SpawnInfo[ActorID].vecPos.X,
-		m_SpawnInfo[ActorID].vecPos.Y,m_SpawnInfo[ActorID].vecPos.Z,
-		m_SpawnInfo[ActorID].fRotation);*/
 
 	m_pActors[ActorID] = new CRemoteActor();
     

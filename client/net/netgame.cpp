@@ -468,13 +468,6 @@ void CNetGame::UpdateNetwork()
 		case ID_UNOCCUPIED_SYNC:
 			Packet_UnoccupiedSync(pkt);
 			break;
-		/*case ID_RANDOM_NUMBER:
-			RakNet::BitStream bsRandomNum((PCHAR)pkt->data, pkt->length, false);
-			BYTE bytePacketID;
-			bsRandomNum.Read(bytePacketID);
-			bsRandomNum.Read(iSyncedRandomNumber);
-			//pChatWindow->AddDebugMessage("New rand=%d\n",iSyncedRandomNumber);
-			break;*/
 		}
 
 		m_pRakClient->DeallocatePacket(pkt);		

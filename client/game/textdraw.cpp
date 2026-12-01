@@ -97,25 +97,6 @@ void CTextDraw::Draw()
 	float fScriptX =  m_TextDrawData.fX;
 	float fUseX,fUseY;
 
-	/*
-	_asm fild	iScreenHeight  ; st(2)
-	_asm fild	iScreenWidth   ; st(1)
-	_asm fld	fPS2Height     ; st
-	_asm fsub	fScriptY       ; fPS2Height - fScriptY
-	_asm fld    st(2)		   ; st = iScreenHeight
-	_asm sub    esp, 8
-	_asm fmul	fVertHudScale  ; 
-	_asm fmulp  st(1), st	   ; (fPS2Height - fScriptY) * (iScreenHeight * fVertHudScale)
-	_asm fsubr  st, st(2)	   ; iScreenHeight - ((fPS2Height - fScriptY) * (iScreenHeight * fVertHudScale))
-	_asm fstp	fUseY		   ; fUseY = ^
-
-	_asm fld	fPS2Width
-	_asm fsub	fScriptX
-	_asm fld    st(1)
-	_asm fmul	fHorizHudScale
-	_asm fmulp  st(1), st
-	_asm fsubr  st, st(1)
-	_asm fstp	fUseX*/
 
 	fUseY = iScreenHeight - ((fPS2Height - fScriptY) * (iScreenHeight * fVertHudScale));
     fUseX = iScreenWidth - ((fPS2Width - fScriptX) * (iScreenWidth * fHorizHudScale));

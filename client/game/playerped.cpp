@@ -154,23 +154,8 @@ void CPlayerPed::SetInitialState()
 	_asm mov edx, 0x60CD20 ; internal_CPlayerPed_SetInitialState
 	_asm call edx
 	
-	/* DESTROY METHOD
-	_asm mov ecx, dwPedPtr
-	_asm mov ebx, [ecx] ; vtable
-	_asm push 1
-	_asm call [ebx] ; destroy
-	*/
 
 	// CREATE PLAYER
-	/*
-	ScriptCommand(&create_player, &iPlayerNumber, x, y, z, &dwPlayerActorID);
-	ScriptCommand(&create_actor_from_player,&iPlayerNumber,&dwPlayerActorID);
-
-	m_dwGTAId = dwPlayerActorID;
-	m_pPed = GamePool_Ped_GetAt(m_dwGTAId);
-	m_bytePlayerNumber = 0;
-	m_pEntity = (ENTITY_TYPE *)GamePool_Ped_GetAt(m_dwGTAId);
-	*/
 }
 
 //-----------------------------------------------------------
@@ -513,13 +498,6 @@ void CPlayerPed::ShowMarker(int iMarkerColorID)
 //-----------------------------------------------------------
 
 // Shows an arrow above their head
-/*void CPlayerPed::ShowMarkerEx()
-{
-	//ScriptCommand(&unknown_arrow,m_dwArrow,0);
-	//ScriptCommand(&tie_marker_to_actor, m_dwGTAId, 0, 0, &m_dwArrow);
-	ScriptCommand(&set_marker_color, m_dwArrow, m_bytePlayerNumber-2);
-	ScriptCommand(&show_on_radar, m_dwArrow, 3);
-}*/
 
 //-----------------------------------------------------------
 
@@ -1224,10 +1202,6 @@ BOOL CPlayerPed::StartPassengerDriveByMode()
 
 		SetArmedWeapon(iWeapon);
 	
-		/* We should replace them in their current seat.
-		int iVehicleID = GamePool_Vehicle_GetIndex((VEHICLE_TYPE *)m_pPed->pVehicle);
-		int iSeatID = GetVehicleSeatID();
-		PutDirectlyInVehicle(iVehicleID,iSeatID);*/	
 
 		ScriptCommand(&enter_passenger_driveby,
 			m_dwGTAId,-1,-1,0.0f,0.0f,0.0f,300.0f,8,1,100);

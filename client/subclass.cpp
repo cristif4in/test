@@ -300,12 +300,6 @@ BOOL SubclassGameWindow()
 
 	SetWindowText(hwndGameWnd,"GTA:SA:MP");
 
-	/*
-	if(IsWindowUnicode(hwndGameWnd)) {
-		OutputDebugString("GTA is unicode");
-	} else {
-		OutputDebugString("GTA is not unicode");
-	}*/
 	
 	if(hwndGameWnd) {
 		hOldProc = (WNDPROC)GetWindowLong(hwndGameWnd,GWL_WNDPROC);

@@ -22,20 +22,6 @@ void ScrSetSpawnInfo(RPCParameters *rpcParams)
 
 	bsData.Read((PCHAR)&SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
 
-	/*
-	pChatWindow->AddDebugMessage("Got Spawn Info: %i %i %f %f %f %f %i %i %i %i %i %i",
-								SpawnInfo.byteTeam,
-								SpawnInfo.iSkin,
-								SpawnInfo.vecPos.X,
-								SpawnInfo.vecPos.Y,
-								SpawnInfo.vecPos.Z,
-								SpawnInfo.fRotation,
-								SpawnInfo.iSpawnWeapons[0],
-								SpawnInfo.iSpawnWeaponsAmmo[0],
-								SpawnInfo.iSpawnWeapons[1],
-								SpawnInfo.iSpawnWeaponsAmmo[1],
-								SpawnInfo.iSpawnWeapons[2],
-								SpawnInfo.iSpawnWeaponsAmmo[2]);*/
 
 	pPlayerPool->GetLocalPlayer()->SetSpawnInfo(&SpawnInfo);
 }
@@ -2065,14 +2051,6 @@ void UnRegisterScriptRPCs(RakClientInterface* pRakClient)
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetFightingStyle);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetPlayerVelocity);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetVehicleVelocity);
-	/*pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrCreateActor);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrDestroyActor);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrMoveActorTo);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrActorKillPlayer);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrActorEnterVehicle);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrActorExitVehicle);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrActorDriveVehicleToPoint);
-	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetActorPos);*/
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrToggleWidescreen);
 	pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetVehicleTireStatus );
 	//pRakClient->UnregisterAsRemoteProcedureCall(&RPC_ScrSetPlayerDrunkVisuals );

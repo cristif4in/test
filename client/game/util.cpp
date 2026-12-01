@@ -1279,13 +1279,6 @@ void _declspec(noreturn) GameForcedExit(int iReasonCode)
 	
 	// Write the reason code as an octal number
 	char *pOffs = (char*)(pfForward+0xB7D0BC);
-	/*
-	// "Internal check failed "
-	memcpy(pOffs, (char*)0x86A5B0, 5);	pOffs+=5;
-	memcpy(pOffs, (char*)0x8689B6, 3);	pOffs+=3;
-	memcpy(pOffs, (char*)0x8749B6, 7); 	pOffs+=7;
-	memcpy(pOffs, (char*)0x858AA5, 7); 	pOffs+=7;
-	*/
 
 	// "Internal error: "
 	memcpy(pOffs, (char*)0x86A5BB, 5);	pOffs+=5;
@@ -1313,14 +1306,6 @@ extern CChatWindow * pChatWindow;
 
 void _VehicleEnvMappingFromScreen()
 {
-	/*
-	if(FrameBufferTexture) {
-		_asm push FrameBufferTexture
-		_asm mov edx, 0x7F3820
-		_asm call edx
-		_asm pop edx
-		FrameBufferTexture = 0;
-	}*/
 
 	// get the frame buffer from the main RwCamera
 	_asm mov eax, 0xC402D8

@@ -425,13 +425,6 @@ void DoInitStuff()
 		SetupCommands();
 		//HookRwRenderStateSet();
 
-		/*
-		if(tSettings.bDebug) {
-			CCamera *pGameCamera = pGame->GetCamera();
-			pGameCamera->Restore();
-			pGameCamera->SetBehindPlayer();
-			pGame->DisplayHud(TRUE);
-		}*/
 
 		bGameInited = TRUE;
 		return;
@@ -548,9 +541,6 @@ void QuitGame()
 
 void CALLBACK OnGUIEvent( UINT nEvent, int nControlID, CDXUTControl* pControl, void* pUserContext )
 {
-	/*if (pChatWindow) {
-		pChatWindow->AddDebugMessage("GUI: %i %i");
-	}*/
 
 	switch( nControlID )
     {
@@ -593,12 +583,6 @@ void InitSettings()
 					szCmdLine++;
 					SetStringFromCommandLine(szCmdLine,tSettings.szConnectPass);
 					break;
-				/*
-				// We'll do this using ALT+ENTER
-				case 'w':
-					tSettings.bWindowedMode = TRUE;
-					break;
-				*/
 				case 'h':
 					szCmdLine++;
 					SetStringFromCommandLine(szCmdLine,tSettings.szConnectHost);

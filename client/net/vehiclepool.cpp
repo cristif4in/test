@@ -210,13 +210,6 @@ void CVehiclePool::Process()
 				// Active and in world.
 				pLocalPlayer->ProcessUndrivenSync(x, pVehicle, iLocalPlayersInRange); // sync unoccupied vehicle if needed
 
-				/* This has an impact on undriven passenger sync. check for driver instead 
-				// Kye: This the source of the audio bug?
-				if(!pVehicle->IsOccupied()) {
-					pVehicle->SetEngineState(FALSE);
-				} else {
-					pVehicle->SetEngineState(TRUE);
-				}*/
 
 				// Update the actual ingame pointer if it's not the same as the one we have listed.
 				if(pVehicle->m_pVehicle != m_pGTAVehicles[x]) {
