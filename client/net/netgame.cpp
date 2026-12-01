@@ -371,8 +371,16 @@ void CNetGame::Process()
 			}
 
 			pCamera->SetPosition(1497.803f,-887.0979f,62.56055f,0.0f,0.0f,0.0f);
-			pCamera->LookAtPoint(1406.65f,-795.7716f,82.2771f,2);
+			// Look down at the ground instead of the horizon, otherwise the
+			// pre-connect frame is mostly white sky.
+			pCamera->LookAtPoint(1406.65f,-795.7716f,32.0f,2);
 			pGame->DisplayHud(FALSE);
+
+			// Freezing the intro leaves its big location caption and the
+			// widescreen letterbox bars on screen. Clear GTA's message stack
+			// and the cutscene widescreen flag so only the panorama shows.
+			*(PBYTE)0xB6F065 = 0;
+			((void (__cdecl *)(char))0x69EE00)(0);
 		}
 	}
 
