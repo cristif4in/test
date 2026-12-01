@@ -7,6 +7,7 @@
 #include <process.h>
 
 #include "logger.h"
+#include "userfiles.h"
 
 #pragma warning(disable:4005)
 #pragma warning(disable:4996)

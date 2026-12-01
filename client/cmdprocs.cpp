@@ -277,10 +277,24 @@ void cmdPlayerSkin(PCHAR szCmd)
 #endif
 
 	if(!strlen(szCmd)){	
-		pChatWindow->AddDebugMessage("Usage: player_skin (skin number).");
+		pChatWindow->AddDebugMessage("Usage: skin <id|name>, e.g. /skin 285 or /skin swat");
 		return;
 	}
+
 	int iPlayerSkin = atoi(szCmd);
+
+	// Not a number: try the ped catalog by name.
+	if(iPlayerSkin <= 0) {
+		iPlayerSkin = GetPedModelIdByName(szCmd);
+	}
+
+	if(!IsValidPedModel(iPlayerSkin)) {
+		pChatWindow->AddDebugMessage("Unknown skin \"%s\".", szCmd);
+		return;
+	}
+
+	pChatWindow->AddDebugMessage("Skin %d (%s).", iPlayerSkin, GetPedModelName(iPlayerSkin));
+	LOG_INFO("Skin set to %d (%s)", iPlayerSkin, GetPedModelName(iPlayerSkin));
 
 	if(pGame->IsGameLoaded())
 	{
@@ -1372,6 +1386,73 @@ void cmdNoGrav(PCHAR szCmd)
 
 //----------------------------------------------------
 
+//----------------------------------------------------
+// Debug: spawn an object at the local player's position.
+
+void cmdCreateObject(PCHAR szCmd)
+{
+#ifndef _DEBUG
+	if(!tSettings.bDebug) return;
+#endif
+
+	if(!pNetGame || pNetGame->GetGameState() != GAMESTATE_CONNECTED) {
+		pChatWindow->AddDebugMessage("Not connected.");
+		return;
+	}
+
+	if(!strlen(szCmd)) {
+		pChatWindow->AddDebugMessage("Usage: object <id|name>, e.g. /object 1337 or /object veg_tree3");
+		return;
+	}
+
+	int iModel = atoi(szCmd);
+
+	if(iModel <= 0) {
+		iModel = GetObjectModelIdByName(szCmd);
+	}
+
+	if(iModel <= 0 || !IsValidObjectModel(iModel)) {
+		pChatWindow->AddDebugMessage("Unknown object model \"%s\".", szCmd);
+		return;
+	}
+
+	CPlayerPed *pPlayer = pGame->FindPlayerPed();
+	if(!pPlayer) return;
+
+	MATRIX4X4 matPlayer;
+	pPlayer->GetMatrix(&matPlayer);
+
+	VECTOR vecPos;
+	vecPos.X = matPlayer.pos.X;
+	vecPos.Y = matPlayer.pos.Y;
+	vecPos.Z = matPlayer.pos.Z;
+
+	VECTOR vecRot;
+	vecRot.X = 0.0f;
+	vecRot.Y = 0.0f;
+	vecRot.Z = 0.0f;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return;
+
+	for(int i = 0; i < MAX_OBJECTS; i++) {
+		if(pObjectPool->GetSlotState(i)) continue;
+
+		if(pObjectPool->New((BYTE)i, iModel, vecPos, vecRot)) {
+			pChatWindow->AddDebugMessage("Object %d (%s) at %.1f, %.1f, %.1f",
+				iModel, GetObjectModelName(iModel), vecPos.X, vecPos.Y, vecPos.Z);
+			LOG_INFO("Created object %d (%s) in slot %d at %.2f, %.2f, %.2f",
+				iModel, GetObjectModelName(iModel), i, vecPos.X, vecPos.Y, vecPos.Z);
+		} else {
+			pChatWindow->AddDebugMessage("Failed to create object %d.", iModel);
+			LOG_WARN("Failed to create object %d (%s) in slot %d", iModel, GetObjectModelName(iModel), i);
+		}
+		break;
+	}
+}
+
+//----------------------------------------------------
+
 void SetupCommands()
 {
 	// RELEASE COMMANDS
@@ -1391,6 +1472,9 @@ void SetupCommands()
 		pCmdWindow->AddCmdProc("v",cmdCreateVehicle);
 		pCmdWindow->AddCmdProc("vehicle",cmdCreateVehicle);
 		pCmdWindow->AddCmdProc("player_skin",cmdPlayerSkin);
+		pCmdWindow->AddCmdProc("skin",cmdPlayerSkin);
+		pCmdWindow->AddCmdProc("object",cmdCreateObject);
+		pCmdWindow->AddCmdProc("obj",cmdCreateObject);
 #ifndef _DEBUG
 	}
 #endif

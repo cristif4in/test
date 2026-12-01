@@ -4,6 +4,7 @@
 #include "modelids.h"
 
 #include <stddef.h>
+#include <string.h>
 
 const SAMP_MODEL_ID g_ObjectModelIds[] = {
 	{ 320, "airtrain_vlo" },
@@ -15814,4 +15815,28 @@ bool IsValidObjectModel(int iModelId)
 bool IsValidPedModel(int iModelId)
 {
 	return GetPedModelName(iModelId) != NULL;
+}
+
+static const SAMP_MODEL_ID *FindModelByName(const SAMP_MODEL_ID *pTable, int iCount, const char *szName)
+{
+	if(szName == NULL || szName[0] == '\0') return NULL;
+
+	for(int i = 0; i < iCount; i++)
+	{
+		if(pTable[i].szName && _stricmp(pTable[i].szName, szName) == 0) return &pTable[i];
+	}
+
+	return NULL;
+}
+
+int GetObjectModelIdByName(const char *szName)
+{
+	const SAMP_MODEL_ID *pEntry = FindModelByName(g_ObjectModelIds, g_ObjectModelIdsCount, szName);
+	return pEntry ? pEntry->iModelId : -1;
+}
+
+int GetPedModelIdByName(const char *szName)
+{
+	const SAMP_MODEL_ID *pEntry = FindModelByName(g_PedModelIds, g_PedModelIdsCount, szName);
+	return pEntry ? pEntry->iModelId : -1;
 }

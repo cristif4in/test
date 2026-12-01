@@ -321,7 +321,7 @@ void CNetGame::Process()
 		// Periodic network health line, so lag reports can be diagnosed from
 		// client.log without asking for a screenshot of the F5 overlay.
 		static DWORD dwLastStatsLog = 0;
-		if(GetTickCount() - dwLastStatsLog > 30000) {
+		if(GetTickCount() - dwLastStatsLog > (DWORD)NetStats_GetInterval()) {
 			dwLastStatsLog = GetTickCount();
 			LogNetworkStatistics();
 		}

@@ -252,6 +252,15 @@ void CChatWindow::AddToChatWindowBuffer(eChatMessageType eType,
 {
 	int iBestLineLength=0;
 
+	// Mirror what is shown in chat to today's chatlog file.
+	char szLogLine[512];
+	if(szNick && szString)
+		_snprintf(szLogLine, sizeof(szLogLine) - 1, "%s: %s", szNick, szString);
+	else
+		_snprintf(szLogLine, sizeof(szLogLine) - 1, "%s", szString ? szString : "");
+	szLogLine[sizeof(szLogLine) - 1] = '\0';
+	ChatLog_Append(szLogLine);
+
 	PushBack();
 
 	m_ChatWindowEntries[0].eType = eType;

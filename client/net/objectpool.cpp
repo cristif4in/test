@@ -36,6 +36,12 @@ BOOL CObjectPool::Delete(BYTE byteObjectID)
 
 BOOL CObjectPool::New(byte byteObjectID, int iModel, VECTOR vecPos, VECTOR vecRot)
 {
+	// The server can send any model id. When it is not in the local catalog the
+	// object may still exist (custom models), but it is worth reporting.
+	if(!IsValidObjectModel(iModel)) {
+		LOG_WARN("Object slot %d uses model %d, which is not in the model catalog", (int)byteObjectID, iModel);
+	}
+
 	if (m_pObjects[byteObjectID] != NULL)
 	{
 		Delete(byteObjectID);

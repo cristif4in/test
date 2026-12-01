@@ -96,6 +96,11 @@ BOOL HandleKeyPress(DWORD vKey)
 			break;
 
 		case VK_F8:
+			if(!Screenshot_IsEnabled()) {
+				pChatWindow->AddDebugMessage("Screenshots are disabled in config.ini.");
+				break;
+			}
+
 			g_bTakeScreenshot = TRUE;
 			break;
 			
@@ -286,17 +291,9 @@ LRESULT APIENTRY NewWndProc( HWND hwnd,UINT uMsg,
 
 void GetScreenshotFileName(std::string & FileName)
 {
-	char ModuleFileName[MAX_PATH] = { 0 };
-	GetModuleFileNameA(NULL, ModuleFileName, MAX_PATH);
-
-	// Keep the full directory (including the trailing separator), otherwise the
-	// file name gets glued onto the folder name.
-	std::string Directory(ModuleFileName);
-	size_t Separator = Directory.find_last_of("\\/");
-	if (Separator != std::string::npos)
-		Directory = Directory.substr(0, Separator + 1);
-	else
-		Directory.clear();
+	// Screenshots live with the other per-user data, not next to the DLL.
+	std::string Directory(UserFiles_GetPath());
+	Directory += "\\screenshots\\";
 
 	char Buf[MAX_PATH];
 	WIN32_FIND_DATAA ffd;

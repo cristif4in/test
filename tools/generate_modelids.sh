@@ -107,6 +107,10 @@ emit_table() {
 	echo "const char *GetObjectModelName(int iModelId);"
 	echo "const char *GetPedModelName(int iModelId);"
 	echo
+	echo "// Reverse lookups (case-insensitive); return -1 when the name is unknown."
+	echo "int GetObjectModelIdByName(const char *szName);"
+	echo "int GetPedModelIdByName(const char *szName);"
+	echo
 	echo "// True when the id exists in the matching catalog."
 	echo "bool IsValidObjectModel(int iModelId);"
 	echo "bool IsValidPedModel(int iModelId);"
@@ -123,6 +127,7 @@ emit_table() {
 	echo '#include "modelids.h"'
 	echo
 	echo '#include <stddef.h>'
+	echo '#include <string.h>'
 	echo
 	emit_table g_ObjectModelIds "$TMP_DIR/objects.txt"
 	emit_table g_PedModelIds "$TMP_DIR/peds.txt"
@@ -162,6 +167,30 @@ bool IsValidObjectModel(int iModelId)
 bool IsValidPedModel(int iModelId)
 {
 	return GetPedModelName(iModelId) != NULL;
+}
+
+static const SAMP_MODEL_ID *FindModelByName(const SAMP_MODEL_ID *pTable, int iCount, const char *szName)
+{
+	if(szName == NULL || szName[0] == '\0') return NULL;
+
+	for(int i = 0; i < iCount; i++)
+	{
+		if(pTable[i].szName && _stricmp(pTable[i].szName, szName) == 0) return &pTable[i];
+	}
+
+	return NULL;
+}
+
+int GetObjectModelIdByName(const char *szName)
+{
+	const SAMP_MODEL_ID *pEntry = FindModelByName(g_ObjectModelIds, g_ObjectModelIdsCount, szName);
+	return pEntry ? pEntry->iModelId : -1;
+}
+
+int GetPedModelIdByName(const char *szName)
+{
+	const SAMP_MODEL_ID *pEntry = FindModelByName(g_PedModelIds, g_PedModelIdsCount, szName);
+	return pEntry ? pEntry->iModelId : -1;
 }
 EOF
 } > "$OUT_DIR/modelids.cpp"

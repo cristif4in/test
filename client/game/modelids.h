@@ -21,6 +21,10 @@ extern const int g_PedModelIdsCount;
 const char *GetObjectModelName(int iModelId);
 const char *GetPedModelName(int iModelId);
 
+// Reverse lookups (case-insensitive); return -1 when the name is unknown.
+int GetObjectModelIdByName(const char *szName);
+int GetPedModelIdByName(const char *szName);
+
 // True when the id exists in the matching catalog.
 bool IsValidObjectModel(int iModelId);
 bool IsValidPedModel(int iModelId);

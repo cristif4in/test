@@ -202,6 +202,7 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 	if(DLL_PROCESS_ATTACH==fdwReason)
 	{
 		Logger_Open();
+		UserFiles_Init();
 
 		OutputDebugString("SA-MP Process Attached\n");
 
@@ -380,7 +381,7 @@ void DoInitStuff()
 
 		// Grab the real IDirect3DDevice9 * from the game.
 		pD3DDevice = (IDirect3DDevice9 *)pGame->GetD3DDevice();
-		*(IDirect3DDevice9Hook**)ADDR_ID3D9DEVICE = new IDirect3DDevice9Hook();
+		D3D9Hook_Install(pD3DDevice);
 
 		// Create instances of the chat and input classes.
 		pDefaultFont = new CFontRender(pD3DDevice);
