@@ -78,62 +78,6 @@ VOID SwitchWindowedMode()
 
 }
 
-//----------------------------------------------------
-// Picks the largest mode in GTA's display-mode list that still fits the
-// monitor and stores it as the frontend/saved video mode, so the device
-// created for the online game uses it.
-
-void ApplyHighestResolution()
-{
-	DEVMODEA dm;
-	DWORD dwDesktopW = (DWORD)GetSystemMetrics(SM_CXSCREEN);
-	DWORD dwDesktopH = (DWORD)GetSystemMetrics(SM_CYSCREEN);
-
-	memset(&dm, 0, sizeof(dm));
-	dm.dmSize = sizeof(dm);
-	if (EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &dm)) {
-		dwDesktopW = dm.dmPelsWidth;
-		dwDesktopH = dm.dmPelsHeight;
-	}
-
-	int iCount = *(int*)0xC97C40;
-	int *pModes = *(int**)0xC97C48;
-
-	if (pModes == NULL || iCount <= 0 || iCount > 256) {
-		LOG_WARN("Resolution: display mode list unavailable (count=%d)", iCount);
-		return;
-	}
-
-	int iBest = -1;
-	DWORD dwBestArea = 0;
-
-	for (int i = 0; i < iCount; i++) {
-		DWORD dwWidth = (DWORD)pModes[i * 5];
-		DWORD dwHeight = (DWORD)pModes[i * 5 + 1];
-
-		if (dwWidth < 640 || dwHeight < 480) continue;
-		if (dwWidth > dwDesktopW || dwHeight > dwDesktopH) continue;
-
-		DWORD dwArea = dwWidth * dwHeight;
-		if (iBest < 0 || dwArea > dwBestArea) {
-			iBest = i;
-			dwBestArea = dwArea;
-		}
-	}
-
-	if (iBest < 0) {
-		LOG_WARN("Resolution: no mode fits %lux%lu", dwDesktopW, dwDesktopH);
-		return;
-	}
-
-	*(int*)0x8D6220 = iBest; // FrontEndMenuManager current video mode
-	*(int*)0xBA6820 = iBest; // saved video mode
-	*(int*)0xC97C18 = iBest; // current D3D9 display mode
-
-	LOG_INFO("Resolution: %dx%d (mode %d of %d, monitor %lux%lu)",
-		pModes[iBest * 5], pModes[iBest * 5 + 1], iBest, iCount, dwDesktopW, dwDesktopH);
-}
-
 BOOL HandleKeyPress(DWORD vKey) 
 {
 	static int i = -1;
