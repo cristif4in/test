@@ -255,6 +255,14 @@ static void		  **ppDeviceVtable		= NULL;
 
 HRESULT __stdcall Hooked_Present(IDirect3DDevice9 *pDevice, CONST RECT* pSourceRect, CONST RECT* pDestRect, HWND hDestWindowOverride, CONST RGNDATA* pDirtyRegion)
 {
+	// One-shot proof that the overlay hook is still on the live device. If this
+	// line is missing from client.log, Present is never reaching us.
+	static bool bLoggedPresent = false;
+	if(!bLoggedPresent) {
+		bLoggedPresent = true;
+		LOG_INFO("Present hook alive on device %p", (void *)pDevice);
+	}
+
 	// Save the whole device state and put it back after the overlay is drawn,
 	// otherwise GTA renders the next frame with our text/draw state.
 	IDirect3DStateBlock9 *pOverlayStateBlock = NULL;

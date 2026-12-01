@@ -476,6 +476,14 @@ void TheGraphicsLoop()
 		LOG_INFO("First frame rendered");
 	}
 
+	// Diagnostics for the overlay disappearing: menu state and chat pointer.
+	static bool bLoggedOverlayState = false;
+	if(!bLoggedOverlayState && pNetGame) {
+		bLoggedOverlayState = true;
+		LOG_INFO("Overlay state: menu=%d chat=%p cmd=%p",
+			pGame->IsMenuActive(), (void *)pChatWindow, (void *)pCmdWindow);
+	}
+
 	// Process the netgame if it's active.
 	if (pNetGame) {
 		pNetGame->Process();
