@@ -17,7 +17,6 @@ multiplayer. It is a 32-bit Windows DLL built with MSVC only.
 | `client/game/` | Hooks and wrappers around GTA: SA internals (fixed addresses in `address.h`). |
 | `client/d3dhook/` | `IDirect3DDevice9` proxy; `Present()` draws the HUD and takes screenshots. |
 | `raknet/` | Bundled RakNet, with SA-MP specific code in `raknet/SAMP/`. Compiled into the DLL. |
-| `RakNetv2/` | Reference copy of a newer fork. **Not built, not part of the project.** Do not add it to the build. |
 | `server/` | Server-side code and SQLite/AMX sources. Not built by the client workflow. |
 
 ## Building
