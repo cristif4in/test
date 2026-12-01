@@ -459,6 +459,17 @@ void TheGraphicsLoop()
 
 	DoInitStuff();
 
+	// GTA can recreate its D3D9 device (mode switch, device loss). The overlay
+	// hook would then still sit on the old vtable and Present would never fire
+	// again, which silently kills chat, tags and screenshots.
+	static IDirect3DDevice9 *pLoggedDevice = NULL;
+	IDirect3DDevice9 *pCurrentDevice = (IDirect3DDevice9 *)pGame->GetD3DDevice();
+	if(pCurrentDevice && pD3DDevice && pCurrentDevice != pD3DDevice && pCurrentDevice != pLoggedDevice) {
+		pLoggedDevice = pCurrentDevice;
+		LOG_WARN("D3D9 device changed: %p -> %p (overlay hooks are on the old device)",
+			(void *)pD3DDevice, (void *)pCurrentDevice);
+	}
+
 	static bool bLoggedFirstFrame = false;
 	if(!bLoggedFirstFrame) {
 		bLoggedFirstFrame = true;
